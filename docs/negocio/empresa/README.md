@@ -35,6 +35,10 @@ el local físico y el registro de marca. El detalle y el porqué están en cada 
 
 ## Cómo se mantiene
 
+- La mantiene el **agente de Negocio** (ver [agentes](../../proceso/agentes.md)).
 - Cada cambio de ley o de decisión del negocio se actualiza aquí, en el mismo PR que lo cambia.
+- Cuando una decisión de esta carpeta afecte al sistema (por ejemplo, emitir facturas o guardar el costo por
+  lote), se refleja también en las [reglas de negocio](../reglas-de-negocio.md) y en
+  [decisiones](../../tecnico/decisiones.md).
 - Las decisiones ya tomadas por la familia se marcan como **Decidido**; lo demás es recomendación.
 - Las fuentes van al final de cada documento. Preferir fuentes oficiales (DOF, SAT, COFEPRIS, PROFECO).
