@@ -64,7 +64,10 @@ public class ConfiguracionSeguridad {
                 .authorizeHttpRequests(rutas -> rutas
                         .requestMatchers("/api/v1/publico/**", "/api/v1/auth/login").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
-                        .anyRequest().authenticated())
+                        .requestMatchers("/api/**").authenticated()
+                        // Fuera de /api solo están los archivos de la app Angular (ver ConfiguracionFrontend):
+                        // son públicos; la seguridad real vive en el API.
+                        .anyRequest().permitAll())
                 .oauth2ResourceServer(o -> o
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(convertidorJwt))
                         .authenticationEntryPoint(sinToken))

@@ -1,4 +1,8 @@
 # Configuración común. Los secretos SIEMPRE llegan por variables de entorno (el repositorio es público).
+# Puerto: los hostings (Render, etc.) lo indican con la variable PORT. En tu computadora es 8080.
+server:
+  port: ${PORT:8080}
+
 spring:
   application:
     name: perfumes-loly

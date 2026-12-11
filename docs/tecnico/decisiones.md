@@ -107,3 +107,16 @@ Plantilla:
   Solo las ventas `PRESENCIAL` cuentan como deuda (una venta `WEB` pendiente es un pago en línea no concluido).
 - Consecuencias: Cuando los dueños decidan, se cambia la configuración o se agrega una migración y se actualiza esta
   decisión.
+
+## ADR-012: Hosting gratuito: Render + TiDB Cloud
+- Fecha: 2026-12-11
+- Estado: Propuesta
+- Contexto: Hay que publicar la app gratis para usarla desde el celular, con pocas cuentas y fácil de mudar
+  a Hostinger. Render no ofrece MySQL y su Postgres gratis caduca a los 30 días; Aiven retiró su MySQL gratis.
+- Decisión: Una sola imagen Docker (raíz del repo) con Angular dentro del `.jar` de Spring Boot, publicada en el
+  plan gratis de **Render** (`render.yaml`). Base de datos en **TiDB Cloud Starter** (compatible con MySQL, TLS).
+  Spring sirve la app Angular fuera de `/api` (`ConfiguracionFrontend`); esas rutas son públicas porque solo
+  contienen archivos estáticos. Guía: [despliegue.md](despliegue.md).
+- Consecuencias: Dos cuentas (Render y TiDB). Mismo dominio para app y API, sin CORS. El servicio se duerme tras
+  15 min sin visitas (~1 min en despertar). TiDB es compatible con MySQL pero no idéntico: las migraciones deben
+  evitar triggers, procedimientos y funciones exclusivas de MySQL. En Hostinger se usa la misma imagen con MySQL 8.

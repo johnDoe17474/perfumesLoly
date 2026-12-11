@@ -127,6 +127,7 @@ Un PR con CI en rojo no se fusiona.
 
 ## 7. Despliegue
 
-- Fase 1: hosting **gratuito** (proveedor **pendiente de decidir**).
+- Fase 1: hosting **gratuito**: Render (contenedor Docker con app + API) y TiDB Cloud Starter (MySQL compatible).
+  Ver [despliegue.md](despliegue.md) y ADR-012.
 - Fase 2: **VPS de Hostinger** con backend, frontend y MySQL.
 - Configuración por perfiles de Spring (`local`, `prod`) y variables de entorno.

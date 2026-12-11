@@ -28,6 +28,7 @@ con abonos, control de inventario por lotes y alertas.
 | [API REST `/api/v1`](tecnico/api.md) | Contrato de endpoints, formato de errores, paginación. |
 | [Roles y permisos](tecnico/roles-y-permisos.md) | CLIENTE, VENDEDOR, ADMIN y matriz de permisos. |
 | [Flujos](tecnico/flujos.md) | Flujos principales paso a paso (compra web, venta a crédito, abonos, "quiero olerlo"...). |
+| [Despliegue](tecnico/despliegue.md) | Cómo publicar la app gratis (Render + TiDB Cloud) y la mudanza a Hostinger. |
 | [Decisiones (ADR)](tecnico/decisiones.md) | Registro de decisiones de arquitectura y por qué se tomaron. |
 
 ### Proceso de trabajo
@@ -57,7 +58,6 @@ Lista viva de temas abiertos. Cada uno está detallado en su documento.
 - Cómo se relaciona un decant con su perfume original en inventario ([modelo](tecnico/modelo-de-datos.md#producto)).
 - Canal de notificación de alertas (solo en la app, correo, WhatsApp...) ([reglas](negocio/reglas-de-negocio.md#7-alertas)).
 - Facturación electrónica (CFDI) y régimen fiscal ([empresa](negocio/empresa/README.md)).
-- Proveedor de hosting gratuito inicial ([arquitectura](tecnico/arquitectura.md#7-despliegue)).
 - Marca, logotipo y paleta de colores.
 
 ## 5. Cómo mantener este índice
