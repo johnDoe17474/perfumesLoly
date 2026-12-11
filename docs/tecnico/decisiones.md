@@ -1,0 +1,86 @@
+# Registro de decisiones (ADR)
+
+Cada decisión importante se registra aquí: qué se decidió, por qué y qué consecuencias tiene.
+Una decisión no se borra; si cambia, se agrega una nueva que la **reemplaza** y se marca la anterior.
+
+Plantilla:
+
+```
+## ADR-NNN: Título
+- Fecha: AAAA-MM-DD
+- Estado: Aceptada | Reemplazada por ADR-XXX | Propuesta
+- Contexto: ...
+- Decisión: ...
+- Consecuencias: ...
+```
+
+---
+
+## ADR-001: Stack tecnológico
+- Fecha: 2026-12-11
+- Estado: Aceptada
+- Contexto: El desarrollador principal domina Java y Spring Boot, conoce MySQL y está aprendiendo Angular.
+- Decisión: Java 21 + Spring Boot 3 (Spring Security con JWT, Spring Data JPA, Flyway, Maven wrapper), MySQL 8,
+  Angular, GitHub Actions.
+- Consecuencias: Se aprovecha la experiencia existente; Angular sirve también para aprender.
+
+## ADR-002: Una sola PWA para web y móvil
+- Fecha: 2026-12-11
+- Estado: Aceptada
+- Contexto: La administración se hará sobre todo desde el celular; mantener dos apps cuesta el doble.
+- Decisión: Una aplicación Angular PWA, mobile-first, que sirve como tienda y como panel interno.
+  Más adelante se puede empaquetar como app nativa con Capacitor.
+- Consecuencias: Un solo código de interfaz. El backend expone una API limpia y versionada, sin lógica de UI,
+  para que cualquier app futura (Capacitor, Kotlin) la reutilice.
+
+## ADR-003: Mercado Pago Checkout Pro
+- Fecha: 2026-12-11
+- Estado: Aceptada
+- Contexto: Vende en México; se necesita cobro en línea sin manejar datos de tarjeta.
+- Decisión: Checkout Pro con el SDK de Java (preferencia + webhook). El estado de pago se confirma siempre
+  consultando la API de Mercado Pago. Efectivo y transferencia se registran a mano como abonos.
+- Consecuencias: No se almacenan datos de tarjeta. El webhook debe ser idempotente.
+
+## ADR-004: Clientes sin cuenta
+- Fecha: 2026-12-11
+- Estado: Aceptada
+- Contexto: Los clientes son conocidos; pedir registro añade fricción.
+- Decisión: El cliente se identifica con nombre y teléfono (único). Solo usuarios internos inician sesión.
+- Consecuencias: Endpoints públicos limitados; el teléfono es la llave para reutilizar clientes.
+
+## ADR-005: Monorepo con backend y frontend
+- Fecha: 2026-12-11
+- Estado: Aceptada
+- Contexto: Un equipo pequeño; los cambios suelen tocar API y pantalla a la vez.
+- Decisión: Un repositorio con `backend/`, `frontend/` y `docs/`.
+- Consecuencias: Un solo PR puede cambiar API, UI y documentación juntos.
+
+## ADR-006: Inventario por movimientos
+- Fecha: 2026-12-11
+- Estado: Aceptada
+- Contexto: Se necesita saber por qué cambió el stock (lotes de ~70 piezas, ventas, muestras, mermas).
+- Decisión: Todo cambio de stock genera un `movimiento_inventario`; `producto.stock` se actualiza en la misma
+  transacción. Nada se borra físicamente.
+- Consecuencias: Historial completo y auditable.
+
+## ADR-007: Dinero con BigDecimal / DECIMAL
+- Fecha: 2026-12-11
+- Estado: Aceptada
+- Decisión: `BigDecimal` en Java, `DECIMAL(10,2)` en MySQL, strings decimales en JSON. Moneda única MXN.
+- Consecuencias: Sin errores de redondeo por punto flotante.
+
+## ADR-008: Documentación como fuente de la verdad y flujo de agentes
+- Fecha: 2026-12-11
+- Estado: Aceptada
+- Contexto: Varios agentes de IA trabajarán en paralelo; necesitan una referencia común para no inventar.
+- Decisión: `docs/INDEX.md` es la fuente de la verdad; `CLAUDE.md` obliga a leerla. Cuatro roles de agente
+  (Programador, Centinela, Verificador, Negocio) descritos en [agentes](../proceso/agentes.md). Toda fusión la
+  aprueba una persona.
+- Consecuencias: Cada PR que cambie comportamiento debe actualizar la documentación.
+
+## ADR-009: Alertas calculadas al momento
+- Fecha: 2026-12-11
+- Estado: Propuesta
+- Contexto: Las alertas (stock bajo, deudores) se derivan de datos que ya existen.
+- Decisión: Calcularlas con consultas al pedirlas, sin tabla propia, mientras no haya envío por otros canales.
+- Consecuencias: Simple. Si se agregan notificaciones push/WhatsApp, se revisará esta decisión.
