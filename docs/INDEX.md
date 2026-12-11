@@ -18,7 +18,7 @@ con abonos, control de inventario por lotes y alertas.
 | Documento | Contenido |
 |---|---|
 | [Reglas de negocio](negocio/reglas-de-negocio.md) | Qué se vende, a quién, cómo se cobra, crédito y abonos, inventario, alertas, glosario. |
-| [Empresa y formalización](negocio/empresa/README.md) | Constitución, régimen fiscal, facturación, permisos (lo mantiene el agente de Negocio). |
+| [Empresa y formalización](negocio/empresa/README.md) | Guía para formalizar el negocio en México: rentabilidad, SAT/RESICO, COFEPRIS y decants, Mercado Pago, aviso de privacidad, PROFECO, checklist con costos y [preguntas abiertas](negocio/empresa/08-preguntas-abiertas.md) (lo mantiene el agente de Negocio). |
 
 ### Técnico
 | Documento | Contenido |
