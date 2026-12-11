@@ -23,7 +23,8 @@ import { Deudor, MetodoPago, Venta } from '../../core/modelos';
               <span
                 >{{ d.nombre }}<br /><a class="suave" [href]="'tel:' + d.telefono">{{
                   d.telefono
-                }}</a></span
+                }}</a>
+                <span class="suave"> · {{ d.diasSinPagar }} días sin pagar</span></span
               >
               <span class="precio">{{ d.totalAdeudado | currency: 'MXN' : 'symbol-narrow' }}</span>
             </li>

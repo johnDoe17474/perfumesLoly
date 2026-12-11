@@ -68,6 +68,7 @@ const ventas: Venta[] = [
     id: 1,
     clienteId: 1,
     clienteNombre: 'Ana López',
+    clienteTelefono: '5512345678',
     canal: 'PRESENCIAL',
     tipoPago: 'CREDITO',
     estado: 'PENDIENTE_PAGO',
@@ -99,7 +100,7 @@ export const mockInterceptor: HttpInterceptorFn = (req) => {
     case 'POST /auth/login':
       return ok({
         token: 'token-de-prueba',
-        usuario: { id: 1, nombre: 'Loly', email: body.email, rol: 'ADMIN' },
+        usuario: { id: 1, nombre: 'Loly', email: body.email, rol: 'ADMIN', activo: true },
       });
 
     case 'GET /publico/productos': {
@@ -174,6 +175,7 @@ export const mockInterceptor: HttpInterceptorFn = (req) => {
         canal: 'PRESENCIAL',
         tipoPago: v.tipoPago,
         clienteNombre: clientes.find((c) => c.id === v.clienteId)!.nombre,
+        clienteTelefono: clientes.find((c) => c.id === v.clienteId)!.telefono,
         estado: credito ? 'PENDIENTE_PAGO' : 'PAGADA',
         total: total.toFixed(2),
         saldo: credito ? total.toFixed(2) : '0.00',
@@ -195,20 +197,30 @@ export const mockInterceptor: HttpInterceptorFn = (req) => {
         );
       venta.saldo = (Number(venta.saldo) - monto).toFixed(2);
       if (Number(venta.saldo) === 0) venta.estado = 'PAGADA';
-      return ok(venta);
+      const abono = {
+        ...(body as NuevoAbono),
+        id: Date.now(),
+        ventaId: venta.id,
+        cancelado: false,
+      };
+      return ok({ ...abono, creadoEn: new Date().toISOString() });
     }
 
     case 'GET /cobranza/deudores': {
       const deudores = clientes
-        .map((c) => ({
-          clienteId: c.id!,
-          nombre: c.nombre,
-          telefono: c.telefono,
-          totalAdeudado: ventas
-            .filter((v) => v.clienteId === c.id && v.estado === 'PENDIENTE_PAGO')
-            .reduce((suma, v) => suma + Number(v.saldo), 0)
-            .toFixed(2),
-        }))
+        .map((c) => {
+          const pendientes = ventas.filter(
+            (v) => v.clienteId === c.id && v.estado === 'PENDIENTE_PAGO',
+          );
+          return {
+            clienteId: c.id!,
+            nombre: c.nombre,
+            telefono: c.telefono,
+            totalAdeudado: pendientes.reduce((suma, v) => suma + Number(v.saldo), 0).toFixed(2),
+            ventasPendientes: pendientes.length,
+            diasSinPagar: 52, // fijo en el mock; el backend lo calcula
+          };
+        })
         .filter((d) => Number(d.totalAdeudado) > 0);
       return ok(deudores);
     }

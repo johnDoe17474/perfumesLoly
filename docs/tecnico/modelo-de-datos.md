@@ -109,6 +109,7 @@ Bitácora de todo cambio de existencias. `producto.stock` = suma de movimientos.
 | estado | ENUM(`PENDIENTE_PAGO`,`PAGADA`,`CANCELADA`) | ver [flujos](flujos.md) |
 | total | DECIMAL(10,2) | suma de detalles |
 | saldo | DECIMAL(10,2) | total − abonos vigentes; se recalcula en cada abono |
+| motivo_cancelacion | VARCHAR(300) | obligatorio si `CANCELADA` |
 | usuario_id | BIGINT | FK; quien la registró (nulo en `WEB`) |
 | creado_en | DATETIME | |
 

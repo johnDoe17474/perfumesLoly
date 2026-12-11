@@ -103,7 +103,8 @@ frontend/src/app/
 - El webhook de Mercado Pago valida la firma (`x-signature`) y luego consulta el pago en la API antes de
   cambiar cualquier estado.
 
-**Pendiente de decidir:** duración del token y si habrá *refresh token*.
+**Provisional (ADR-011):** el token dura 12 horas (`JWT_DURACION_HORAS`) y no hay *refresh token*; al vencer se
+vuelve a iniciar sesión. El primer ADMIN se crea al arrancar con `ADMIN_EMAIL` / `ADMIN_PASSWORD` si no hay usuarios.
 
 ## 5. Convenciones
 
@@ -112,7 +113,8 @@ frontend/src/app/
 - Dinero: `BigDecimal` en Java y `DECIMAL(10,2)` en MySQL. Nunca `double`.
 - Fechas: `Instant`/`LocalDateTime` en Java guardadas en UTC; se muestran en hora de la Ciudad de México.
 - Errores de API con un formato único (ver [API](api.md#formato-de-errores)).
-- Pruebas: unitarias para servicios con reglas de negocio; de integración para endpoints clave.
+- Pruebas: unitarias para servicios con reglas de negocio; de integración para endpoints clave. Las pruebas del
+  backend usan H2 en modo MySQL con las mismas migraciones Flyway, para no necesitar Docker al correrlas.
 - Comentarios donde ayuden a entender el *por qué* (el proyecto también es para aprender).
 
 ## 6. Calidad (CI)

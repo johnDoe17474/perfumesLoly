@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
+  Abono,
   Alerta,
   Cliente,
   Deudor,
@@ -53,9 +54,11 @@ export class ApiService {
     return this.lista<Producto>('/productos');
   }
   guardarProducto(p: Partial<Producto>) {
-    return p.id
-      ? this.http.put<Producto>(`${this.url}/productos/${p.id}`, p)
-      : this.http.post<Producto>(`${this.url}/productos`, p);
+    // El stock no se envía (solo cambia con movimientos) y "activo" tiene su propio endpoint.
+    const { id, stock, activo, ...datos } = p;
+    return id
+      ? this.http.put<Producto>(`${this.url}/productos/${id}`, datos)
+      : this.http.post<Producto>(`${this.url}/productos`, datos);
   }
   registrarLote(lote: Lote) {
     return this.http.post<Lote>(`${this.url}/lotes`, lote);
@@ -77,7 +80,7 @@ export class ApiService {
     return this.lista<Venta>('/ventas', { estado: 'PENDIENTE_PAGO' });
   }
   registrarAbono(ventaId: number, abono: NuevoAbono) {
-    return this.http.post<Venta>(`${this.url}/ventas/${ventaId}/abonos`, abono);
+    return this.http.post<Abono>(`${this.url}/ventas/${ventaId}/abonos`, abono);
   }
   deudores() {
     return this.http.get<Deudor[]>(`${this.url}/cobranza/deudores`);

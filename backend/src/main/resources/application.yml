@@ -1,0 +1,46 @@
+# Configuración común. Los secretos SIEMPRE llegan por variables de entorno (el repositorio es público).
+spring:
+  application:
+    name: perfumes-loly
+  profiles:
+    default: local
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/perfumesloly}
+    username: ${DB_USER:loly}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    # El esquema lo controla Flyway, nunca Hibernate.
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  data:
+    web:
+      # Paginación con los nombres del contrato: ?pagina=0&tamano=20&orden=campo,asc
+      pageable:
+        page-parameter: pagina
+        size-parameter: tamano
+        default-page-size: 20
+        max-page-size: 100
+      sort:
+        sort-parameter: orden
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui
+
+perfumesloly:
+  jwt:
+    secreto: ${JWT_SECRET}
+    duracion-horas: ${JWT_DURACION_HORAS:12}
+  cors:
+    origenes: ${CORS_ORIGENES:http://localhost:4200}
+  # Primer ADMIN: se crea al arrancar solo si la tabla usuario está vacía.
+  admin-inicial:
+    nombre: ${ADMIN_NOMBRE:Administrador}
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+  cobranza:
+    # Pendiente de decidir (docs/negocio/reglas-de-negocio.md §5). Valor propuesto: 30 días.
+    dias-para-atraso: ${DIAS_PARA_ATRASO:30}

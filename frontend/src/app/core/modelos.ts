@@ -41,6 +41,7 @@ export interface Producto extends Omit<ProductoPublico, 'disponible'> {
   stock: number;
   stockMinimo: number;
   activo: boolean;
+  productoOriginalId?: number; // solo DECANT
 }
 
 export interface Lote {
@@ -68,7 +69,9 @@ export interface ItemVenta {
 export interface NuevaVenta {
   clienteId: number;
   tipoPago: TipoPago;
-  metodoPago?: MetodoPago; // solo si es de contado
+  metodoPago?: MetodoPago; // obligatorio en CONTADO (y en CREDITO si hay abonoInicial)
+  referencia?: string;
+  abonoInicial?: string;
   items: ItemVenta[];
 }
 
@@ -76,11 +79,22 @@ export interface Venta {
   id: number;
   clienteId: number;
   clienteNombre: string;
+  clienteTelefono: string;
   canal: 'WEB' | 'PRESENCIAL';
   tipoPago: TipoPago;
   estado: EstadoVenta;
   total: string;
   saldo: string;
+  creadoEn: string;
+}
+
+export interface Abono {
+  id: number;
+  ventaId: number;
+  monto: string;
+  metodo: MetodoPago;
+  referencia?: string;
+  cancelado: boolean;
   creadoEn: string;
 }
 
@@ -95,7 +109,9 @@ export interface Deudor {
   nombre: string;
   telefono: string;
   totalAdeudado: string;
+  ventasPendientes: number;
   ultimoAbono?: string;
+  diasSinPagar: number;
 }
 
 export interface Alerta {
@@ -116,6 +132,7 @@ export interface Usuario {
   nombre: string;
   email: string;
   rol: Rol;
+  activo: boolean;
 }
 
 export interface LoginRespuesta {

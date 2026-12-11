@@ -92,7 +92,18 @@ Plantilla:
 - Decisión: Angular 22 con componentes *standalone*, `signal()` y formularios `ngModel`; CSS propio con variables
   (sin librería de componentes). La URL del API se configura en `src/environments/`. En desarrollo un
   interceptor (`core/mock.interceptor.ts`) responde con datos en memoria para no depender del backend.
-  Los campos que espera el frontend están en `core/modelos.ts` y siguen el [modelo de datos](modelo-de-datos.md)
-  en `camelCase`.
-- Consecuencias: Poco código y fácil de leer. Cuando exista el OpenAPI del backend hay que comparar
-  `modelos.ts` contra él y ajustar diferencias; el mock no reemplaza las reglas del backend.
+  Los tipos de `core/modelos.ts` siguen la sección "Campos de petición y respuesta" de [api.md](api.md).
+- Consecuencias: Poco código y fácil de leer. Si cambia un campo en `api.md`, se actualiza `modelos.ts` (y el mock)
+  en el mismo PR; el mock no reemplaza las reglas del backend.
+
+## ADR-011: Valores provisionales del backend inicial
+- Fecha: 2026-12-11
+- Estado: Propuesta
+- Contexto: El backend v0.1 necesita valores para temas aún "pendientes de decidir".
+- Decisión: Se usan las propuestas documentadas, todas configurables sin tocar código:
+  deudor atrasado a los **30 días** (`DIAS_PARA_ATRASO`) contados desde su último abono vigente o, si no ha abonado,
+  desde su venta pendiente más antigua; stock mínimo por defecto **5**; JWT de **12 horas** sin *refresh token*;
+  familia, ocasión y temporada como **texto libre**; los decants **no** descuentan stock del original.
+  Solo las ventas `PRESENCIAL` cuentan como deuda (una venta `WEB` pendiente es un pago en línea no concluido).
+- Consecuencias: Cuando los dueños decidan, se cambia la configuración o se agrega una migración y se actualiza esta
+  decisión.
