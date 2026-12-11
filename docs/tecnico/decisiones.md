@@ -85,6 +85,17 @@ Plantilla:
 - Decisión: Calcularlas con consultas al pedirlas, sin tabla propia, mientras no haya envío por otros canales.
 - Consecuencias: Simple. Si se agregan notificaciones push/WhatsApp, se revisará esta decisión.
 
+## ADR-010: Frontend inicial sencillo con datos de ejemplo
+- Fecha: 2026-12-11
+- Estado: Propuesta
+- Contexto: El frontend se construye en paralelo con el backend y el dueño está aprendiendo Angular.
+- Decisión: Angular 22 con componentes *standalone*, `signal()` y formularios `ngModel`; CSS propio con variables
+  (sin librería de componentes). La URL del API se configura en `src/environments/`. En desarrollo un
+  interceptor (`core/mock.interceptor.ts`) responde con datos en memoria para no depender del backend.
+  Los tipos de `core/modelos.ts` siguen la sección "Campos de petición y respuesta" de [api.md](api.md).
+- Consecuencias: Poco código y fácil de leer. Si cambia un campo en `api.md`, se actualiza `modelos.ts` (y el mock)
+  en el mismo PR; el mock no reemplaza las reglas del backend.
+
 ## ADR-011: Valores provisionales del backend inicial
 - Fecha: 2026-12-11
 - Estado: Propuesta

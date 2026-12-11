@@ -5,7 +5,8 @@ con abonos, inventario por lotes y alertas. Una sola aplicación web instalable 
 
 📚 **Toda la documentación del proyecto empieza en [`docs/INDEX.md`](docs/INDEX.md).**
 
-> Estado: backend v0.1 en `backend/` (API REST). Pagos con Mercado Pago y quiz aún no implementados.
+> Estado: backend v0.1 en `backend/` (API REST) y primera versión del frontend en [`frontend/`](frontend/README.md).
+> Pagos con Mercado Pago y quiz aún no implementados.
 
 ## Requisitos para trabajar en local
 
@@ -40,7 +41,7 @@ cd backend
 # 4. Frontend (http://localhost:4200)
 cd ../frontend
 npm install
-ng serve
+npm start                     # con datos de ejemplo; ver frontend/README.md
 ```
 
 Las credenciales locales (base de datos, clave JWT, token de prueba de Mercado Pago) se configuran con variables

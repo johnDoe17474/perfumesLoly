@@ -4,7 +4,7 @@ Este índice es el **punto de partida obligatorio** para cualquier persona o age
 Todo lo que el sistema debe hacer está descrito aquí o en los documentos enlazados. Si algo no está escrito,
 **no se inventa**: se pregunta y, una vez decidido, se documenta.
 
-> Estado: versión inicial (2026-12-11). Aún no existe código de la aplicación.
+> Estado: versión inicial (2026-12-11). Existe la primera versión del frontend (`frontend/`).
 
 ## 1. Qué es el proyecto
 

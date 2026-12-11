@@ -1,0 +1,205 @@
+/*
+ * Estilos globales. Paleta neutra y elegante (provisional hasta definir la marca).
+ * Diseño mobile-first: primero el celular; @media (min-width) agrega mejoras para pantallas grandes.
+ * Cambiar la marca = cambiar estas variables.
+ */
+:root {
+  --fondo: #faf8f5;
+  --superficie: #ffffff;
+  --texto: #2b2622;
+  --suave: #7a716a;
+  --borde: #e7e1da;
+  --acento: #8a6a4f;
+  --acento-oscuro: #6f533d;
+  --peligro: #b3261e;
+  --exito: #2e7d32;
+  --radio: 12px;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  margin: 0 0 0.75rem;
+}
+a {
+  color: var(--acento-oscuro);
+}
+
+/* Estructura */
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 1rem;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borde);
+}
+.marca {
+  font-family: Georgia, serif;
+  font-size: 1.3rem;
+  text-decoration: none;
+  color: var(--texto);
+  letter-spacing: 0.03em;
+}
+.enlace-panel {
+  font-size: 0.9rem;
+  color: var(--suave);
+}
+.contenedor {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem 1rem 6rem;
+}
+
+/* Componentes reutilizables */
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 1rem;
+}
+.rejilla {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+.pila {
+  display: grid;
+  gap: 0.75rem;
+}
+.fila {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.entre {
+  justify-content: space-between;
+}
+.suave {
+  color: var(--suave);
+  font-size: 0.9rem;
+}
+.precio {
+  font-weight: 600;
+}
+
+.btn {
+  border: none;
+  border-radius: 999px;
+  padding: 0.65rem 1.2rem;
+  cursor: pointer;
+  background: var(--acento);
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+}
+.btn:hover {
+  background: var(--acento-oscuro);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.btn-sec {
+  background: transparent;
+  color: var(--acento-oscuro);
+  border: 1px solid var(--borde);
+}
+.btn-sec:hover {
+  background: var(--fondo);
+}
+
+label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--suave);
+}
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--texto);
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--superficie);
+  width: 100%;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--acento);
+  outline-offset: -1px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+}
+.chip-peligro {
+  color: var(--peligro);
+  border-color: currentColor;
+}
+.mensaje-error {
+  color: var(--peligro);
+  font-size: 0.9rem;
+}
+.mensaje-exito {
+  color: var(--exito);
+  font-size: 0.9rem;
+}
+
+/* Lista tipo tabla que en celular se ve como tarjetas */
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.lista > li {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 0.75rem 1rem;
+}
+
+@media (min-width: 720px) {
+  .contenedor {
+    padding: 1.5rem 1.5rem 3rem;
+  }
+  .rejilla {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+  .dos-columnas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+}
