@@ -1,0 +1,14 @@
+# Secretos locales
+.env
+# Backend (Maven / IDE)
+backend/target/
+*.iml
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+.sts4-cache/
+# Sistema
+.DS_Store

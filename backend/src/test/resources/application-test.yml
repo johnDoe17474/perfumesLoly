@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:perfumesloly;MODE=MySQL;DATABASE_TO_LOWER=TRUE;NON_KEYWORDS=VALUE
+    username: sa
+    password:
+perfumesloly:
+  jwt:
+    secreto: clave-solo-para-pruebas-automatizadas-0123456789abcdef
+  admin-inicial:
+    email: admin@prueba.test
+    password: admin12345

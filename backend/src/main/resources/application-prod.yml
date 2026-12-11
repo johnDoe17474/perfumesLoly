@@ -1,0 +1,6 @@
+# Producción: todo llega por variables de entorno (DB_URL, DB_USER, DB_PASSWORD, JWT_SECRET, CORS_ORIGENES...).
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

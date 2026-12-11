@@ -1,0 +1,11 @@
+# Perfil para desarrollo en tu computadora. Valores SOLO de desarrollo, nunca para producción.
+spring:
+  datasource:
+    password: ${DB_PASSWORD:loly_local}
+
+perfumesloly:
+  jwt:
+    secreto: ${JWT_SECRET:clave-de-desarrollo-local-no-usar-en-produccion-1234567890}
+  admin-inicial:
+    email: ${ADMIN_EMAIL:admin@local.test}
+    password: ${ADMIN_PASSWORD:admin12345}

@@ -84,3 +84,15 @@ Plantilla:
 - Contexto: Las alertas (stock bajo, deudores) se derivan de datos que ya existen.
 - Decisión: Calcularlas con consultas al pedirlas, sin tabla propia, mientras no haya envío por otros canales.
 - Consecuencias: Simple. Si se agregan notificaciones push/WhatsApp, se revisará esta decisión.
+
+## ADR-011: Valores provisionales del backend inicial
+- Fecha: 2026-12-11
+- Estado: Propuesta
+- Contexto: El backend v0.1 necesita valores para temas aún "pendientes de decidir".
+- Decisión: Se usan las propuestas documentadas, todas configurables sin tocar código:
+  deudor atrasado a los **30 días** (`DIAS_PARA_ATRASO`) contados desde su último abono vigente o, si no ha abonado,
+  desde su venta pendiente más antigua; stock mínimo por defecto **5**; JWT de **12 horas** sin *refresh token*;
+  familia, ocasión y temporada como **texto libre**; los decants **no** descuentan stock del original.
+  Solo las ventas `PRESENCIAL` cuentan como deuda (una venta `WEB` pendiente es un pago en línea no concluido).
+- Consecuencias: Cuando los dueños decidan, se cambia la configuración o se agrega una migración y se actualiza esta
+  decisión.
