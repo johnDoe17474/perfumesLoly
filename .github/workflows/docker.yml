@@ -1,0 +1,14 @@
+name: Imagen Docker
+
+# Comprueba que la imagen de despliegue (frontend + backend) se sigue construyendo.
+on:
+  pull_request:
+    paths: ["Dockerfile", ".dockerignore", "frontend/**", "backend/**", ".github/workflows/docker.yml"]
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagen
+        run: docker build -t perfumesloly .

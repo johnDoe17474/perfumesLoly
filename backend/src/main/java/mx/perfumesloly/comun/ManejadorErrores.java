@@ -14,6 +14,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import mx.perfumesloly.usuarios.CredencialesInvalidasException;
 
@@ -31,6 +32,12 @@ public class ManejadorErrores {
     @ExceptionHandler(NoEncontradoException.class)
     ResponseEntity<ErrorApi> noEncontrado(NoEncontradoException e) {
         return responder(HttpStatus.NOT_FOUND, ErrorApi.de("NO_ENCONTRADO", e.getMessage()));
+    }
+
+    // Una dirección que no corresponde a ningún endpoint ni archivo: 404, no un error interno.
+    @ExceptionHandler(NoResourceFoundException.class)
+    ResponseEntity<ErrorApi> rutaInexistente(NoResourceFoundException e) {
+        return responder(HttpStatus.NOT_FOUND, ErrorApi.de("NO_ENCONTRADO", "La ruta solicitada no existe."));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
