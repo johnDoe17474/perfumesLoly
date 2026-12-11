@@ -30,6 +30,16 @@ coincidir con este documento. Si un endpoint cambia, se actualiza aquí en el mi
 | 404 | No existe el recurso |
 | 409 | Regla de negocio violada (`STOCK_INSUFICIENTE`, `ABONO_MAYOR_A_SALDO`, `TELEFONO_DUPLICADO`...) |
 
+## Estado de implementación (backend v0.1)
+
+Implementado: autenticación, usuarios, catálogo público e interno, lotes, ajustes, muestras, movimientos, clientes,
+ventas presenciales, abonos, cancelaciones, deudores, alertas y solicitudes de prueba.
+**Aún no implementado:** `POST /publico/checkout`, `GET /publico/pedidos/{id}/estado`, webhook de Mercado Pago y
+`POST /publico/quiz/recomendaciones` (preguntas pendientes de decidir).
+
+Listas **paginadas**: `/publico/productos`, `/productos`, `/productos/{id}/movimientos`, `/lotes`, `/clientes`,
+`/clientes/{id}/compras`, `/ventas`. Las demás listas devuelven un arreglo JSON simple.
+
 ## Endpoints
 
 Rol mínimo: **P** = público, **V** = VENDEDOR, **A** = ADMIN (ADMIN puede todo lo de VENDEDOR).
@@ -105,3 +115,66 @@ Rol mínimo: **P** = público, **V** = VENDEDOR, **A** = ADMIN (ADMIN puede todo
 | POST | `/usuarios` | A | Crear usuario interno. |
 | PUT | `/usuarios/{id}` | A | Editar nombre, rol, activo. |
 | PUT | `/usuarios/yo/password` | V | Cambiar mi contraseña. |
+
+## Campos de petición y respuesta
+
+Montos (`$`) viajan como string decimal. `?` = opcional. Las respuestas pueden traer campos extra; el frontend
+debe ignorar los que no use.
+
+### Autenticación y usuarios
+- `POST /auth/login` ← `{ email, password }` → `{ token, usuario }`. Error 401 `CREDENCIALES_INVALIDAS`.
+- `Usuario` → `{ id, nombre, email, rol, activo }`.
+- `POST /usuarios` ← `{ nombre, email, password (8–72), rol }`. `PUT /usuarios/{id}` ← `{ nombre, rol, activo }`.
+- `PUT /usuarios/yo/password` ← `{ passwordActual, passwordNueva }` → 204.
+- El JWT dura `JWT_DURACION_HORAS` (12 por defecto) y trae `sub` (id), `rol` y `nombre`. No hay *refresh token*.
+
+### Productos
+- `POST|PUT /productos` ← `{ nombre, marca, tipo, presentacionMl, precio$, stockMinimo? (por defecto 5),
+  familiaOlfativa?, notasSalida?, notasCorazon?, notasFondo?, similarA?, ocasion?, temporada?, descripcion?,
+  imagenUrl?, productoOriginalId? (solo DECANT, debe apuntar a un ORIGINAL) }`. El stock no se envía.
+- `PATCH /productos/{id}/activo` ← `{ activo }`.
+- `ProductoPublico` → `{ id, nombre, marca, tipo, presentacionMl, precio$, familiaOlfativa, notasSalida,
+  notasCorazon, notasFondo, similarA, ocasion, temporada, descripcion, imagenUrl, disponible }`.
+- `Producto` (interno) → lo mismo sin `disponible`, más `{ stock, stockMinimo, activo, productoOriginalId }`.
+- `GET /productos` filtros: `texto?`, `activo?`. Filtros públicos: `tipo`, `familia`, `ocasion`, `temporada`, `texto`
+  (búsqueda parcial sin distinguir mayúsculas).
+
+### Inventario
+- `POST /lotes` ← `{ productoId, cantidad, costoUnitario$, fechaIngreso (AAAA-MM-DD), notas? }` →
+  `{ id, productoId, productoNombre, cantidad, costoUnitario$, fechaIngreso, notas, creadoEn }`.
+  `GET /lotes` filtro `productoId?`.
+- `POST /inventario/ajustes` ← `{ productoId, cantidad (≠ 0; negativa resta), motivo }`.
+- `POST /inventario/muestras` ← `{ productoId, cantidad (> 0), motivo }`.
+- `Movimiento` → `{ id, tipo, cantidad, loteId, ventaId, motivo, usuarioId, creadoEn }`.
+
+### Clientes
+- `POST|PUT /clientes` ← `{ nombre, telefono, notas? }`. El teléfono se guarda solo con dígitos y debe tener 10
+  (400 `VALIDACION` si no). Duplicado → 409 `TELEFONO_DUPLICADO`.
+- `GET /clientes?texto=` busca por nombre o teléfono → `{ id, nombre, telefono, notas }`.
+- `GET /clientes/{id}` → `{ id, nombre, telefono, notas, saldo$ }`.
+
+### Ventas y cobranza
+- `POST /ventas` ← `{ clienteId, tipoPago, items: [{ productoId, cantidad }], metodoPago?, referencia?,
+  abonoInicial$? }`. `metodoPago` (`EFECTIVO` o `TRANSFERENCIA`) es obligatorio en `CONTADO` y cuando hay
+  `abonoInicial` en `CREDITO`.
+- `Venta` → `{ id, clienteId, clienteNombre, clienteTelefono, canal, tipoPago, estado, total$, saldo$,
+  motivoCancelacion, usuarioId, creadoEn, detalles: [{ productoId, productoNombre, cantidad, precioUnitario$,
+  subtotal$ }], abonos: [Abono] }`.
+- `GET /ventas` filtros: `estado?`, `canal?`, `clienteId?`, `desde?`, `hasta?` (AAAA-MM-DD, inclusivas, hora de CDMX).
+- `POST /ventas/{id}/abonos` ← `{ monto$, metodo (EFECTIVO|TRANSFERENCIA), referencia? }` → `Abono`.
+- `Abono` → `{ id, ventaId, monto$, metodo, referencia, cancelado, motivoCancelacion, usuarioId, creadoEn }`.
+- `POST /ventas/{id}/cancelar` y `POST /abonos/{id}/cancelar` ← `{ motivo }`. Errores 409: `VENTA_CON_ABONOS`,
+  `VENTA_YA_CANCELADA`, `ABONO_YA_CANCELADO`, `VENTA_CANCELADA`.
+- `GET /cobranza/deudores` → `[{ clienteId, nombre, telefono, totalAdeudado$, ventasPendientes, ultimoAbono?,
+  diasSinPagar }]`, del que más debe al que menos. Solo cuentan ventas `PRESENCIAL` con saldo.
+
+### Alertas
+- `GET /alertas` → `[{ tipo: STOCK_BAJO | DEUDOR_ATRASADO, mensaje, referenciaId }]` (`referenciaId` = productoId o
+  clienteId).
+
+### Solicitudes de prueba
+- `POST /publico/solicitudes-prueba` ← `{ nombre, telefono, productoIds: [..], notas? }` → `{ id, estado }`.
+  Reutiliza al cliente si el teléfono ya existe (sin cambiar su nombre).
+- `GET /solicitudes-prueba?estado=` → `[{ id, clienteId, clienteNombre, clienteTelefono, estado, fechaVisita, notas,
+  creadoEn, productos: [{ id, nombre }] }]`.
+- `PATCH /solicitudes-prueba/{id}` ← `{ estado?, fechaVisita?, notas? }` (lo que no se envía no cambia).
