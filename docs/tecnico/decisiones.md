@@ -84,3 +84,15 @@ Plantilla:
 - Contexto: Las alertas (stock bajo, deudores) se derivan de datos que ya existen.
 - Decisión: Calcularlas con consultas al pedirlas, sin tabla propia, mientras no haya envío por otros canales.
 - Consecuencias: Simple. Si se agregan notificaciones push/WhatsApp, se revisará esta decisión.
+
+## ADR-010: Frontend inicial sencillo con datos de ejemplo
+- Fecha: 2026-12-11
+- Estado: Propuesta
+- Contexto: El frontend se construye en paralelo con el backend y el dueño está aprendiendo Angular.
+- Decisión: Angular 22 con componentes *standalone*, `signal()` y formularios `ngModel`; CSS propio con variables
+  (sin librería de componentes). La URL del API se configura en `src/environments/`. En desarrollo un
+  interceptor (`core/mock.interceptor.ts`) responde con datos en memoria para no depender del backend.
+  Los campos que espera el frontend están en `core/modelos.ts` y siguen el [modelo de datos](modelo-de-datos.md)
+  en `camelCase`.
+- Consecuencias: Poco código y fácil de leer. Cuando exista el OpenAPI del backend hay que comparar
+  `modelos.ts` contra él y ajustar diferencias; el mock no reemplaza las reglas del backend.

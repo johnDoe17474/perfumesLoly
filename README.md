@@ -5,8 +5,7 @@ con abonos, inventario por lotes y alertas. Una sola aplicación web instalable 
 
 📚 **Toda la documentación del proyecto empieza en [`docs/INDEX.md`](docs/INDEX.md).**
 
-> Estado: fase de documentación. Las carpetas `backend/` y `frontend/` aún no existen; los comandos de abajo
-> aplicarán cuando se creen.
+> Estado: existe la primera versión del frontend ([`frontend/`](frontend/README.md)); el backend está en construcción.
 
 ## Requisitos para trabajar en local
 
@@ -40,7 +39,7 @@ cd backend
 # 4. Frontend (http://localhost:4200)
 cd ../frontend
 npm install
-ng serve
+npm start                     # con datos de ejemplo; ver frontend/README.md
 ```
 
 Las credenciales locales (base de datos, clave JWT, token de prueba de Mercado Pago) se configuran con variables
