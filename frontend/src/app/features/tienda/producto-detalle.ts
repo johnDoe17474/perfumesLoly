@@ -53,42 +53,44 @@ import { Frasco } from './frasco';
             <p class="descripcion">{{ p.descripcion }}</p>
           }
 
-          <section class="como-huele" aria-labelledby="titulo-ficha">
-            <h2 id="titulo-ficha">Cómo huele</h2>
-            <dl class="ficha">
-              @if (p.familiaOlfativa) {
-                <dt>Familia</dt>
-                <dd class="familia">
-                  <span class="punto" [style.--familia]="colores().color"></span
-                  ><strong>{{ p.familiaOlfativa }}</strong>
-                </dd>
-              }
-              @if (p.notasSalida) {
-                <dt>Al abrir</dt>
-                <dd>{{ p.notasSalida }}</dd>
-              }
-              @if (p.notasCorazon) {
-                <dt>Corazón</dt>
-                <dd>{{ p.notasCorazon }}</dd>
-              }
-              @if (p.notasFondo) {
-                <dt>Fondo</dt>
-                <dd>{{ p.notasFondo }}</dd>
-              }
-              @if (p.similarA) {
-                <dt>Similar a</dt>
-                <dd>{{ p.similarA }}</dd>
-              }
-              @if (p.ocasion) {
-                <dt>Ocasión</dt>
-                <dd>{{ p.ocasion }}</dd>
-              }
-              @if (p.temporada) {
-                <dt>Temporada</dt>
-                <dd>{{ p.temporada }}</dd>
-              }
-            </dl>
-          </section>
+          @if (tieneFicha()) {
+            <section class="como-huele" aria-labelledby="titulo-ficha">
+              <h2 id="titulo-ficha">Cómo huele</h2>
+              <dl class="ficha">
+                @if (p.familiaOlfativa) {
+                  <dt>Familia</dt>
+                  <dd class="familia">
+                    <span class="punto" [style.--familia]="colores().color"></span
+                    ><strong>{{ p.familiaOlfativa }}</strong>
+                  </dd>
+                }
+                @if (p.notasSalida) {
+                  <dt>Al abrir</dt>
+                  <dd>{{ p.notasSalida }}</dd>
+                }
+                @if (p.notasCorazon) {
+                  <dt>Corazón</dt>
+                  <dd>{{ p.notasCorazon }}</dd>
+                }
+                @if (p.notasFondo) {
+                  <dt>Fondo</dt>
+                  <dd>{{ p.notasFondo }}</dd>
+                }
+                @if (p.similarA) {
+                  <dt>Similar a</dt>
+                  <dd>{{ p.similarA }}</dd>
+                }
+                @if (p.ocasion) {
+                  <dt>Ocasión</dt>
+                  <dd>{{ p.ocasion }}</dd>
+                }
+                @if (p.temporada) {
+                  <dt>Temporada</dt>
+                  <dd>{{ p.temporada }}</dd>
+                }
+              </dl>
+            </section>
+          }
 
           <section id="olerlo" class="olerlo" [style.background]="colores().claro">
             <h2>Quiero olerlo</h2>
@@ -142,11 +144,15 @@ import { Frasco } from './frasco';
       display: grid;
       place-items: center;
       overflow: hidden;
+      padding: 2.5rem;
     }
     .galeria img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      /* "contain" muestra la foto completa sin recortarla, y max-* evita agrandarla más que su tamaño real
+         (agrandar una foto chica la pixela). "multiply" funde el fondo blanco de la foto con el tono del bloque. */
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
     }
     .frasco {
       width: 30%;
@@ -211,6 +217,20 @@ export class ProductoDetalle implements OnInit {
   producto = signal<ProductoPublico | null>(null);
   /** Colores de la familia olfativa: tiñen la foto y el bloque "Quiero olerlo". */
   colores = computed(() => colorDeFamilia(this.producto()?.familiaOlfativa));
+  /** "Cómo huele" solo se muestra si el producto tiene al menos un dato de su ficha olfativa. */
+  tieneFicha = computed(() => {
+    const p = this.producto();
+    return !!(
+      p &&
+      (p.familiaOlfativa ||
+        p.notasSalida ||
+        p.notasCorazon ||
+        p.notasFondo ||
+        p.similarA ||
+        p.ocasion ||
+        p.temporada)
+    );
+  });
   error = signal('');
   enviado = signal(false);
   nombre = '';

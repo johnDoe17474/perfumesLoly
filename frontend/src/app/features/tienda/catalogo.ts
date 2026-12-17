@@ -296,15 +296,19 @@ function familiaBase(p: ProductoPublico): string {
       overflow: hidden;
       display: grid;
       place-items: center;
+      padding: 8%;
       margin-bottom: 0.6rem;
     }
     .producto:hover .foto {
       filter: brightness(0.97);
     }
     .foto img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      /* "contain" muestra la foto completa sin recortarla, y max-* evita agrandarla más que su tamaño real
+         (agrandar una foto chica la pixela). "multiply" funde el fondo blanco de la foto con el tono del bloque. */
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
     }
     .frasco {
       width: 44%;
