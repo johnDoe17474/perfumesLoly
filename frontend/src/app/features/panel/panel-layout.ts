@@ -48,8 +48,8 @@ import { AuthService } from '../../core/auth.service';
       color: var(--suave);
     }
     .nav-panel a.activo {
-      color: var(--acento-oscuro);
-      font-weight: 600;
+      color: var(--texto);
+      font-weight: 700;
     }
     @media (min-width: 720px) {
       .nav-panel {
@@ -66,8 +66,8 @@ import { AuthService } from '../../core/auth.service';
         border-radius: 999px;
       }
       .nav-panel a.activo {
-        background: var(--superficie);
-        border: 1px solid var(--borde);
+        background: var(--texto);
+        color: #fff;
       }
     }
   `,

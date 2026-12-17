@@ -120,3 +120,19 @@ Plantilla:
 - Consecuencias: Dos cuentas (Render y TiDB). Mismo dominio para app y API, sin CORS. El servicio se duerme tras
   15 min sin visitas (~1 min en despertar). TiDB es compatible con MySQL pero no idéntico: las migraciones deben
   evitar triggers, procedimientos y funciones exclusivas de MySQL. En Hostinger se usa la misma imagen con MySQL 8.
+
+## ADR-013: Diseño visual de la tienda y del panel
+- Fecha: 2026-12-16
+- Estado: Aceptada (elegida por el dueño entre 4 propuestas)
+- Contexto: La primera versión se veía funcional pero sencilla. El dueño quiere una tienda con aspecto de e-commerce
+  profesional; le gusta la estructura de sitios deportivos grandes (portada grande, rejilla limpia, filtros a la
+  izquierda), pero con una letra menos "deportiva".
+- Decisión: Estructura en blanco y negro con portada grande, bloques "Originales / Decants", filtros a la izquierda
+  (Tipo, Familia olfativa, Ocasión, Temporada) y tarjetas de producto amplias. Títulos en **Instrument Serif** y texto
+  en **Instrument Sans** (Google Fonts). El único color fuerte es el de la **familia olfativa** (café amaderada,
+  rosa floral, ámbar oriental, amarillo cítrica; gris si no tiene color), definido en `frontend/src/app/core/familias.ts`,
+  para dar una pista de cómo huele un perfume que no se puede oler en línea. Mientras no haya fotos se dibuja un
+  frasco con ese color. Los filtros y el orden se aplican en el navegador sobre la lista recibida (catálogo pequeño);
+  la búsqueda por texto sigue en el backend.
+- Consecuencias: Sin logo todavía: "Perfumes Loly" va como texto en la serif. Agregar una familia nueva con color =
+  una línea en `familias.ts`. Si el catálogo crece mucho, los filtros pasarían al backend.
