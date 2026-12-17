@@ -163,6 +163,25 @@ class FlujoPrincipalTest {
                 .andExpect(jsonPath("$.imagenes", empty()));
     }
 
+    @Test
+    void fichaOlfativaSoloAceptaValoresDelCatalogo() throws Exception {
+        mvc.perform(get("/api/v1/publico/productos/opciones-ficha"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.familias", hasItem("Amaderada")))
+                .andExpect(jsonPath("$.temporadas", hasItem("Todo el año")));
+
+        // "noche, Día" se guarda escrito como en el catálogo y en su orden.
+        long id = enviar(post("/api/v1/productos"), admin, producto("Con ficha", null)).get("id").asLong();
+        mvc.perform(get("/api/v1/publico/productos/" + id))
+                .andExpect(jsonPath("$.familiaOlfativa").value("Amaderada"))
+                .andExpect(jsonPath("$.ocasion").value("Día, Noche"));
+
+        // Un valor que no está en el catálogo se rechaza.
+        mvc.perform(conJson(put("/api/v1/productos/" + id), admin,
+                        producto("Con ficha", null).replace("\"Amaderada\"", "\"Marina\"")))
+                .andExpect(status().isBadRequest());
+    }
+
     private MockHttpServletRequestBuilder conJson(MockHttpServletRequestBuilder peticion, String token, String cuerpo) {
         return peticion.header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON).content(cuerpo);
@@ -179,7 +198,7 @@ class FlujoPrincipalTest {
     private static String producto(String nombre, Integer stockMinimo) {
         return """
                 {"nombre":"%s","marca":"Marca","tipo":"ORIGINAL","presentacionMl":100,"precio":"1500.00",
-                 "stockMinimo":%s,"familiaOlfativa":"Amaderada","similarA":"Algo conocido"}"""
+                 "stockMinimo":%s,"familiaOlfativa":"Amaderada","ocasion":"noche, Día"}"""
                 .formatted(nombre, stockMinimo);
     }
 }

@@ -8,6 +8,7 @@ import {
   Cliente,
   Deudor,
   Lote,
+  OpcionesFicha,
   LoginRespuesta,
   NuevaVenta,
   NuevoAbono,
@@ -44,6 +45,9 @@ export class ApiService {
   }
   productoPublico(id: number) {
     return this.http.get<ProductoPublico>(`${this.url}/publico/productos/${id}`);
+  }
+  opcionesFicha() {
+    return this.http.get<OpcionesFicha>(`${this.url}/publico/productos/opciones-ficha`);
   }
   pedirPrueba(solicitud: SolicitudPrueba) {
     return this.http.post<void>(`${this.url}/publico/solicitudes-prueba`, solicitud);

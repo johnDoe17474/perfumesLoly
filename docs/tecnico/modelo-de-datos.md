@@ -59,18 +59,24 @@ Usuarios internos que inician sesión.
 | precio | DECIMAL(10,2) | obligatorio, > 0 |
 | stock | INT | ≥ 0; solo cambia mediante movimientos de inventario |
 | stock_minimo | INT | ≥ 0; umbral para alerta de stock bajo |
-| familia_olfativa | VARCHAR(50) | opcional |
-| notas_salida, notas_corazon, notas_fondo | VARCHAR(300) | opcionales |
-| similar_a | VARCHAR(300) | opcional |
-| ocasion | VARCHAR(100) | opcional |
-| temporada | VARCHAR(100) | opcional |
+| familia_olfativa | VARCHAR(50) | opcional; una opción del catálogo de familias (ADR-015) |
+| ocasion | VARCHAR(100) | opcional; una o varias opciones del catálogo, separadas por coma ("Día, Noche") |
+| temporada | VARCHAR(100) | opcional; una o varias opciones del catálogo, separadas por coma |
 | descripcion | TEXT | opcional |
 | imagen_url | VARCHAR(500) | opcional; siempre es la foto principal (la primera de `producto_imagen`), ADR-014 |
 | producto_original_id | BIGINT | FK opcional a `producto`; solo para `DECANT` |
 | activo | BOOLEAN | los productos no se borran, se desactivan |
 
-**Pendiente de decidir:** si `familia_olfativa`, `ocasion` y `temporada` son listas cerradas (catálogos) o texto
-libre; si los decants descuentan stock del original; dónde se guardan los archivos de las imágenes (hoy se guardan
+**Catálogo de la ficha olfativa (ADR-015).** Fijo en código (`OpcionesFicha.java`), expuesto en
+`GET /publico/productos/opciones-ficha`:
+
+- Familia: Amaderada, Floral, Oriental, Cítrica, Fresca, Frutal, Gourmand, Aromática.
+- Ocasión: Día, Noche, Oficina, Fiesta, Cita, Casual.
+- Temporada: Primavera-verano, Otoño-invierno, Todo el año.
+
+Las notas de salida/corazón/fondo y "similar a" se quitaron en la migración V3.
+
+**Pendiente de decidir:** si los decants descuentan stock del original; dónde se guardan los archivos de las imágenes (hoy se guardan
 solo sus URLs).
 
 ### producto_imagen

@@ -25,11 +25,9 @@ export interface ProductoPublico {
   presentacionMl: number;
   precio: string;
   familiaOlfativa?: string;
-  notasSalida?: string;
-  notasCorazon?: string;
-  notasFondo?: string;
-  similarA?: string;
+  /** Una o varias, separadas por coma ("Día, Noche"), del catálogo de OpcionesFicha. */
   ocasion?: string;
+  /** Una o varias, separadas por coma, del catálogo de OpcionesFicha. */
   temporada?: string;
   descripcion?: string;
   /** Foto principal (= imagenes[0]); se mantiene por compatibilidad (ADR-014). */
@@ -147,4 +145,11 @@ export interface LoginRespuesta {
 export interface ErrorApi {
   codigo: string;
   mensaje: string;
+}
+
+/** Catálogo fijo de la ficha olfativa (GET /publico/productos/opciones-ficha, ADR-015). */
+export interface OpcionesFicha {
+  familias: string[];
+  ocasiones: string[];
+  temporadas: string[];
 }

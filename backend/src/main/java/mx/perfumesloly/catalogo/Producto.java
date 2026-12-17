@@ -37,15 +37,9 @@ public class Producto extends EntidadBase {
     // Ficha olfativa
     @Column(name = "familia_olfativa")
     private String familiaOlfativa;
-    @Column(name = "notas_salida")
-    private String notasSalida;
-    @Column(name = "notas_corazon")
-    private String notasCorazon;
-    @Column(name = "notas_fondo")
-    private String notasFondo;
-    @Column(name = "similar_a")
-    private String similarA;
+    /** Una o varias de {@link OpcionesFicha#OCASIONES}, separadas por coma. */
     private String ocasion;
+    /** Una o varias de {@link OpcionesFicha#TEMPORADAS}, separadas por coma. */
     private String temporada;
     private String descripcion;
     /** Foto principal: siempre es la primera de {@link #imagenes} (se guarda aparte por compatibilidad, ADR-014). */
@@ -98,14 +92,6 @@ public class Producto extends EntidadBase {
     public void setStockMinimo(int stockMinimo) { this.stockMinimo = stockMinimo; }
     public String getFamiliaOlfativa() { return familiaOlfativa; }
     public void setFamiliaOlfativa(String familiaOlfativa) { this.familiaOlfativa = familiaOlfativa; }
-    public String getNotasSalida() { return notasSalida; }
-    public void setNotasSalida(String notasSalida) { this.notasSalida = notasSalida; }
-    public String getNotasCorazon() { return notasCorazon; }
-    public void setNotasCorazon(String notasCorazon) { this.notasCorazon = notasCorazon; }
-    public String getNotasFondo() { return notasFondo; }
-    public void setNotasFondo(String notasFondo) { this.notasFondo = notasFondo; }
-    public String getSimilarA() { return similarA; }
-    public void setSimilarA(String similarA) { this.similarA = similarA; }
     public String getOcasion() { return ocasion; }
     public void setOcasion(String ocasion) { this.ocasion = ocasion; }
     public String getTemporada() { return temporada; }
