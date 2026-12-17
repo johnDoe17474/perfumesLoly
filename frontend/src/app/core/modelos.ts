@@ -32,7 +32,10 @@ export interface ProductoPublico {
   ocasion?: string;
   temporada?: string;
   descripcion?: string;
+  /** Foto principal (= imagenes[0]); se mantiene por compatibilidad (ADR-014). */
   imagenUrl?: string;
+  /** Galería en orden; la primera es la principal. */
+  imagenes?: string[];
   disponible: boolean;
 }
 

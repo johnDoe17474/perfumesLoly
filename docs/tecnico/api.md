@@ -131,10 +131,13 @@ debe ignorar los que no use.
 ### Productos
 - `POST|PUT /productos` ← `{ nombre, marca, tipo, presentacionMl, precio$, stockMinimo? (por defecto 5),
   familiaOlfativa?, notasSalida?, notasCorazon?, notasFondo?, similarA?, ocasion?, temporada?, descripcion?,
-  imagenUrl?, productoOriginalId? (solo DECANT, debe apuntar a un ORIGINAL) }`. El stock no se envía.
+  imagenes? (lista de URLs en orden, máx. 10; la primera es la principal), imagenUrl? (compatibilidad: si no llega
+  `imagenes`, se usa como única foto), productoOriginalId? (solo DECANT, debe apuntar a un ORIGINAL) }`.
+  El stock no se envía.
 - `PATCH /productos/{id}/activo` ← `{ activo }`.
 - `ProductoPublico` → `{ id, nombre, marca, tipo, presentacionMl, precio$, familiaOlfativa, notasSalida,
-  notasCorazon, notasFondo, similarA, ocasion, temporada, descripcion, imagenUrl, disponible }`.
+  notasCorazon, notasFondo, similarA, ocasion, temporada, descripcion, imagenUrl, imagenes, disponible }`.
+  `imagenUrl` es la foto principal (= `imagenes[0]`, o `null` si no hay fotos).
 - `Producto` (interno) → lo mismo sin `disponible`, más `{ stock, stockMinimo, activo, productoOriginalId }`.
 - `GET /productos` filtros: `texto?`, `activo?`. Filtros públicos: `tipo`, `familia`, `ocasion`, `temporada`, `texto`
   (búsqueda parcial sin distinguir mayúsculas).

@@ -1,6 +1,10 @@
 package mx.perfumesloly.catalogo;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.hibernate.annotations.BatchSize;
 
 import jakarta.persistence.*;
 import mx.perfumesloly.comun.EntidadBase;
@@ -44,8 +48,20 @@ public class Producto extends EntidadBase {
     private String ocasion;
     private String temporada;
     private String descripcion;
+    /** Foto principal: siempre es la primera de {@link #imagenes} (se guarda aparte por compatibilidad, ADR-014). */
     @Column(name = "imagen_url")
     private String imagenUrl;
+
+    /**
+     * Galería de fotos en orden (tabla producto_imagen). @OrderColumn guarda la posición de cada URL.
+     * @BatchSize carga las galerías de varios productos en una sola consulta al listar el catálogo (evita N+1).
+     */
+    @ElementCollection
+    @CollectionTable(name = "producto_imagen", joinColumns = @JoinColumn(name = "producto_id"))
+    @OrderColumn(name = "orden")
+    @Column(name = "url")
+    @BatchSize(size = 50)
+    private List<String> imagenes = new ArrayList<>();
 
     /** Solo para DECANT: el perfume original del que sale. */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -97,7 +113,14 @@ public class Producto extends EntidadBase {
     public String getDescripcion() { return descripcion; }
     public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
     public String getImagenUrl() { return imagenUrl; }
-    public void setImagenUrl(String imagenUrl) { this.imagenUrl = imagenUrl; }
+    public List<String> getImagenes() { return List.copyOf(imagenes); }
+
+    /** Reemplaza la galería completa; la primera foto queda como principal. */
+    public void cambiarImagenes(List<String> nuevas) {
+        imagenes.clear();
+        imagenes.addAll(nuevas);
+        imagenUrl = nuevas.isEmpty() ? null : nuevas.get(0);
+    }
     public Producto getProductoOriginal() { return productoOriginal; }
     public void setProductoOriginal(Producto productoOriginal) { this.productoOriginal = productoOriginal; }
     public boolean isActivo() { return activo; }

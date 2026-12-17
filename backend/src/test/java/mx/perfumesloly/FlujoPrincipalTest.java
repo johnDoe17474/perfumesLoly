@@ -139,6 +139,30 @@ class FlujoPrincipalTest {
         return json.readTree(respuesta).get("token").asText();
     }
 
+    @Test
+    void galeriaDeFotosConCompatibilidadDeImagenUrl() throws Exception {
+        // Cliente anterior: solo manda imagenUrl -> queda como única foto de la galería.
+        String soloUrl = producto("Con foto", null).replace("}", ",\"imagenUrl\":\"https://fotos.test/a.jpg\"}");
+        long id = enviar(post("/api/v1/productos"), admin, soloUrl).get("id").asLong();
+        mvc.perform(get("/api/v1/publico/productos/" + id))
+                .andExpect(jsonPath("$.imagenUrl").value("https://fotos.test/a.jpg"))
+                .andExpect(jsonPath("$.imagenes", contains("https://fotos.test/a.jpg")));
+
+        // Cliente nuevo: manda la galería en orden; la primera pasa a ser la principal y se quitan repetidas.
+        String conGaleria = producto("Con foto", null).replace("}",
+                ",\"imagenes\":[\"https://fotos.test/b.jpg\",\"https://fotos.test/c.jpg\",\"https://fotos.test/b.jpg\"]}");
+        enviar(put("/api/v1/productos/" + id), admin, conGaleria);
+        mvc.perform(get("/api/v1/publico/productos/" + id))
+                .andExpect(jsonPath("$.imagenUrl").value("https://fotos.test/b.jpg"))
+                .andExpect(jsonPath("$.imagenes", contains("https://fotos.test/b.jpg", "https://fotos.test/c.jpg")));
+
+        // Galería vacía: el producto se queda sin foto.
+        enviar(put("/api/v1/productos/" + id), admin, producto("Con foto", null).replace("}", ",\"imagenes\":[]}"));
+        mvc.perform(get("/api/v1/productos/" + id).header("Authorization", "Bearer " + admin))
+                .andExpect(jsonPath("$.imagenUrl").value(nullValue()))
+                .andExpect(jsonPath("$.imagenes", empty()));
+    }
+
     private MockHttpServletRequestBuilder conJson(MockHttpServletRequestBuilder peticion, String token, String cuerpo) {
         return peticion.header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON).content(cuerpo);

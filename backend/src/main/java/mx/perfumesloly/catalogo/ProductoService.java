@@ -1,5 +1,7 @@
 package mx.perfumesloly.catalogo;
 
+import java.util.List;
+
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -89,7 +91,7 @@ public class ProductoService {
         p.setOcasion(d.ocasion());
         p.setTemporada(d.temporada());
         p.setDescripcion(d.descripcion());
-        p.setImagenUrl(d.imagenUrl());
+        p.cambiarImagenes(imagenes(d));
         p.setProductoOriginal(original(d));
     }
 
@@ -106,6 +108,18 @@ public class ProductoService {
             throw new DatoInvalidoException("productoOriginalId", "debe ser un producto ORIGINAL");
         }
         return original;
+    }
+
+    /**
+     * Galería a guardar. Si llega {@code imagenes} manda esa lista (sin espacios ni repetidas);
+     * si no, un cliente anterior que solo envía {@code imagenUrl} sigue funcionando con esa única foto.
+     */
+    private static List<String> imagenes(ProductoRequest d) {
+        if (d.imagenes() != null) {
+            return d.imagenes().stream().map(String::trim).distinct().toList();
+        }
+        String unica = vacioANull(d.imagenUrl());
+        return unica == null ? List.of() : List.of(unica);
     }
 
     private static String vacioANull(String texto) {

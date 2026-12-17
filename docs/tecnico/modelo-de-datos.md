@@ -65,12 +65,22 @@ Usuarios internos que inician sesión.
 | ocasion | VARCHAR(100) | opcional |
 | temporada | VARCHAR(100) | opcional |
 | descripcion | TEXT | opcional |
-| imagen_url | VARCHAR(500) | opcional |
+| imagen_url | VARCHAR(500) | opcional; siempre es la foto principal (la primera de `producto_imagen`), ADR-014 |
 | producto_original_id | BIGINT | FK opcional a `producto`; solo para `DECANT` |
 | activo | BOOLEAN | los productos no se borran, se desactivan |
 
 **Pendiente de decidir:** si `familia_olfativa`, `ocasion` y `temporada` son listas cerradas (catálogos) o texto
-libre; si los decants descuentan stock del original; dónde se guardan las imágenes.
+libre; si los decants descuentan stock del original; dónde se guardan los archivos de las imágenes (hoy se guardan
+solo sus URLs).
+
+### producto_imagen
+Galería de fotos de un producto, en orden (ADR-014).
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| producto_id | BIGINT | FK a `producto` (se borra con el producto); PK junto con `orden` |
+| orden | INT | posición desde 0; la 0 es la foto principal |
+| url | VARCHAR(500) | obligatorio |
 
 ### lote
 Entrada de mercancía.
