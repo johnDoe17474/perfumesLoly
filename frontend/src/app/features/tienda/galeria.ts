@@ -120,7 +120,11 @@ import { Frasco } from './frasco';
     .con-lupa {
       cursor: zoom-in;
     }
+    /* Posición absoluta: así la foto siempre cabe en el recuadro, sea cual sea su
+       proporción. Con height: 100% a secas, una foto vertical se desbordaba y se cortaba. */
     .principal img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
@@ -134,6 +138,7 @@ import { Frasco } from './frasco';
     }
     .pista {
       position: absolute;
+      z-index: 1;
       bottom: 0.75rem;
       left: 50%;
       translate: -50% 0;
