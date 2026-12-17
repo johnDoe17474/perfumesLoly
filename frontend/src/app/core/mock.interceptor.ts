@@ -124,12 +124,14 @@ export const mockInterceptor: HttpInterceptorFn = (req) => {
       return ok(pagina(productos));
     case 'POST /productos': {
       const nuevo = { ...body, id: siguienteId(productos), stock: 0, activo: true } as Producto;
+      nuevo.imagenUrl = nuevo.imagenes?.[0]; // como el backend: la primera foto es la principal
       productos.push(nuevo);
       return ok(nuevo);
     }
     case 'PUT /productos/:id': {
       const p = productos.find((x) => x.id === id)!;
       Object.assign(p, body, { stock: p.stock }); // el stock solo cambia con movimientos
+      p.imagenUrl = p.imagenes?.[0]; // como el backend: la primera foto es la principal
       return ok(p);
     }
     case 'POST /lotes': {

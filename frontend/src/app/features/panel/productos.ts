@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { mensajeDeError } from '../../core/errores';
 import { Lote, Producto } from '../../core/modelos';
+import { EditorFotos } from './editor-fotos';
 
 const productoVacio = (): Partial<Producto> => ({ tipo: 'ORIGINAL', stockMinimo: 5 });
 const hoy = () => new Date().toISOString().slice(0, 10);
@@ -14,7 +15,7 @@ const hoy = () => new Date().toISOString().slice(0, 10);
  */
 @Component({
   selector: 'app-productos',
-  imports: [FormsModule, CurrencyPipe],
+  imports: [FormsModule, CurrencyPipe, EditorFotos],
   template: `
     <div class="fila entre">
       <h1>Inventario</h1>
@@ -121,7 +122,7 @@ const hoy = () => new Date().toISOString().slice(0, 10);
             >Descripción
             <textarea name="descripcion" [(ngModel)]="form.descripcion" rows="3"></textarea>
           </label>
-          <label>URL de imagen <input name="imagen" [(ngModel)]="form.imagenUrl" /></label>
+          <app-editor-fotos [(fotos)]="fotos" />
           <div class="fila">
             <button class="btn" [disabled]="f.invalid">Guardar</button>
             <button type="button" class="btn btn-sec" (click)="form = null">Cancelar</button>
@@ -137,6 +138,8 @@ export class Productos {
   productos = signal<Producto[]>([]);
   error = signal('');
   form: Partial<Producto> | null = null;
+  /** Galería del producto en edición (se manda como "imagenes"). */
+  fotos: string[] = [];
   lote: Lote | null = null;
 
   constructor() {
@@ -157,6 +160,8 @@ export class Productos {
   editar(p: Producto | null) {
     this.lote = null;
     this.form = p ? { ...p } : productoVacio();
+    // Si el backend aún no manda "imagenes", se parte de la foto única.
+    this.fotos = p?.imagenes ?? (p?.imagenUrl ? [p.imagenUrl] : []);
   }
 
   abrirLote(p: Producto) {
@@ -166,7 +171,13 @@ export class Productos {
 
   guardar() {
     // Los inputs numéricos devuelven number; el API espera el precio como string decimal.
-    const producto = { ...this.form, precio: Number(this.form!.precio).toFixed(2) };
+    // "imagenes" manda sobre "imagenUrl" en el backend (ADR-014), por eso imagenUrl no se envía.
+    const { imagenUrl, ...datos } = this.form!;
+    const producto = {
+      ...datos,
+      imagenes: this.fotos,
+      precio: Number(this.form!.precio).toFixed(2),
+    };
     this.api.guardarProducto(producto).subscribe({
       next: () => this.terminar(),
       error: (e) => this.error.set(mensajeDeError(e)),

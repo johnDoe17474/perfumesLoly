@@ -6,7 +6,7 @@ import { ApiService } from '../../core/api.service';
 import { mensajeDeError } from '../../core/errores';
 import { colorDeFamilia } from '../../core/familias';
 import { ProductoPublico } from '../../core/modelos';
-import { Frasco } from './frasco';
+import { Galeria } from './galeria';
 
 /**
  * Ficha olfativa de un perfume + "Quiero olerlo".
@@ -14,7 +14,7 @@ import { Frasco } from './frasco';
  */
 @Component({
   selector: 'app-producto-detalle',
-  imports: [RouterLink, FormsModule, CurrencyPipe, Frasco],
+  imports: [RouterLink, FormsModule, CurrencyPipe, Galeria],
   template: `
     @if (producto(); as p) {
       <nav class="suave ruta" aria-label="Ruta">
@@ -26,13 +26,13 @@ import { Frasco } from './frasco';
       </nav>
 
       <div class="ficha-producto">
-        <div class="galeria" [style.background]="colores().claro">
-          @if (p.imagenUrl) {
-            <img [src]="p.imagenUrl" [alt]="p.nombre" />
-          } @else {
-            <app-frasco class="frasco" [color]="colores().color" />
-          }
-        </div>
+        <app-galeria
+          class="galeria"
+          [imagenes]="fotos()"
+          [nombre]="p.nombre"
+          [color]="colores().color"
+          [fondo]="colores().claro"
+        />
 
         <div class="info">
           <div>
@@ -140,22 +140,6 @@ import { Frasco } from './frasco';
     .galeria {
       flex: 999 1 480px;
       min-width: 0;
-      aspect-ratio: 16 / 11;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      padding: 2.5rem;
-    }
-    .galeria img {
-      /* "contain" muestra la foto completa sin recortarla, y max-* evita agrandarla más que su tamaño real
-         (agrandar una foto chica la pixela). "multiply" funde el fondo blanco de la foto con el tono del bloque. */
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-      mix-blend-mode: multiply;
-    }
-    .frasco {
-      width: 30%;
     }
     .info {
       flex: 1 1 320px;
@@ -217,6 +201,12 @@ export class ProductoDetalle implements OnInit {
   producto = signal<ProductoPublico | null>(null);
   /** Colores de la familia olfativa: tiñen la foto y el bloque "Quiero olerlo". */
   colores = computed(() => colorDeFamilia(this.producto()?.familiaOlfativa));
+  /** Fotos de la galería; si el backend aún no manda "imagenes", se usa la foto única. */
+  fotos = computed(() => {
+    const p = this.producto();
+    if (!p) return [];
+    return p.imagenes ?? (p.imagenUrl ? [p.imagenUrl] : []);
+  });
   /** "Cómo huele" solo se muestra si el producto tiene al menos un dato de su ficha olfativa. */
   tieneFicha = computed(() => {
     const p = this.producto();

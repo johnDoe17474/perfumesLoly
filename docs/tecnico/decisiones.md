@@ -136,3 +136,16 @@ Plantilla:
   la búsqueda por texto sigue en el backend.
 - Consecuencias: Sin logo todavía: "Perfumes Loly" va como texto en la serif. Agregar una familia nueva con color =
   una línea en `familias.ts`. Si el catálogo crece mucho, los filtros pasarían al backend.
+
+## ADR-014: Varias fotos por producto (galería)
+- Fecha: 2026-12-16
+- Estado: Aceptada (pedida por el dueño)
+- Contexto: La ficha solo tenía una foto (`imagen_url`) y se veía chica. El dueño quiere una galería como la de las
+  tiendas en línea grandes: foto grande, miniaturas y lupa. Dónde guardar los archivos sigue pendiente de decidir.
+- Decisión: Tabla `producto_imagen (producto_id, orden, url)` (migración V2) mapeada como `@ElementCollection` con
+  `@OrderColumn`. El API recibe y devuelve `imagenes` (lista de URLs en orden, máx. 10). `producto.imagen_url` se
+  conserva y siempre guarda la primera foto, y un cliente que solo manda `imagenUrl` sigue funcionando. La migración
+  copia la foto existente como foto principal. Se guardan URLs, no archivos.
+- Consecuencias: Cuando se decida dónde guardar archivos (subirlos desde el celular), solo cambia cómo se obtiene la
+  URL; la tabla y el API se quedan igual. En la ficha: miniaturas, lupa al pasar el cursor y foto a pantalla completa
+  con zoom en el celular.
