@@ -1,25 +1,26 @@
 /*
- * Estilos globales. Paleta neutra y elegante (provisional hasta definir la marca).
+ * Estilos globales (diseño "D", ver ADR-013 en docs/tecnico/decisiones.md).
+ * Estructura limpia en blanco y negro; títulos en serif elegante (Instrument Serif) y texto en sans (Instrument Sans).
+ * El único color fuerte viene de la familia olfativa de cada perfume (core/familias.ts).
  * Diseño mobile-first: primero el celular; @media (min-width) agrega mejoras para pantallas grandes.
  * Cambiar la marca = cambiar estas variables.
  */
 :root {
-  --fondo: #faf8f5;
+  --fondo: #ffffff;
   --superficie: #ffffff;
-  --texto: #2b2622;
-  --suave: #7a716a;
-  --borde: #e7e1da;
-  --acento: #8a6a4f;
-  --acento-oscuro: #6f533d;
+  --gris: #f3f3f1; /* fondos de bloques y fotos */
+  --texto: #000000;
+  --suave: #5c5c5c; /* texto secundario: contraste suficiente sobre blanco y gris */
+  --borde: #e5e5e5;
+  --acento: #000000;
+  --acento-oscuro: #000000;
   --peligro: #b3261e;
+  --aviso: #c77700;
   --exito: #2e7d32;
   --radio: 12px;
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--sans);
   color: var(--texto);
   background: var(--fondo);
 }
@@ -33,15 +34,32 @@ body {
 h1,
 h2,
 h3 {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 500;
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.05;
   margin: 0 0 0.75rem;
 }
+h1 {
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+}
+h2 {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+}
 a {
-  color: var(--acento-oscuro);
+  color: var(--texto);
+}
+:focus-visible {
+  outline: 3px solid var(--texto);
+  outline-offset: 2px;
 }
 
 /* Estructura */
+.aviso-superior {
+  background: var(--gris);
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 0.55rem 1rem;
+}
 .barra {
   position: sticky;
   top: 0;
@@ -49,23 +67,32 @@ a {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.9rem 1rem;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
   background: var(--superficie);
   border-bottom: 1px solid var(--borde);
 }
 .marca {
-  font-family: Georgia, serif;
-  font-size: 1.3rem;
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  line-height: 1;
   text-decoration: none;
   color: var(--texto);
-  letter-spacing: 0.03em;
 }
-.enlace-panel {
-  font-size: 0.9rem;
-  color: var(--suave);
+.nav-principal {
+  display: flex;
+  gap: 1.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.nav-principal a {
+  text-decoration: none;
+}
+.nav-principal a:hover {
+  text-decoration: underline;
 }
 .contenedor {
-  max-width: 1100px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 1rem 1rem 6rem;
 }
@@ -79,7 +106,7 @@ a {
 }
 .rejilla {
   display: grid;
-  gap: 1rem;
+  gap: 1.75rem 0.75rem;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
 }
 .pila {
@@ -100,70 +127,93 @@ a {
   font-size: 0.9rem;
 }
 .precio {
-  font-weight: 600;
+  font-weight: 700;
 }
 
+/* Botones: píldora negra (principal) y contorno (secundario) */
 .btn {
-  border: none;
+  border: 1.5px solid var(--texto);
   border-radius: 999px;
-  padding: 0.65rem 1.2rem;
+  padding: 0.75rem 1.4rem;
+  min-height: 44px;
   cursor: pointer;
-  background: var(--acento);
+  background: var(--texto);
   color: #fff;
   font: inherit;
-  font-weight: 500;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .btn:hover {
-  background: var(--acento-oscuro);
+  background: #333;
 }
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: default;
 }
 .btn-sec {
   background: transparent;
-  color: var(--acento-oscuro);
-  border: 1px solid var(--borde);
+  color: var(--texto);
 }
 .btn-sec:hover {
-  background: var(--fondo);
+  background: var(--gris);
 }
 
 label {
   display: grid;
   gap: 0.3rem;
   font-size: 0.9rem;
-  color: var(--suave);
+  font-weight: 600;
 }
 input,
 select,
 textarea {
   font: inherit;
+  font-weight: 400;
   color: var(--texto);
   padding: 0.65rem 0.75rem;
-  border: 1px solid var(--borde);
+  min-height: 44px;
+  border: 1px solid #bdbdbd;
   border-radius: 8px;
   background: var(--superficie);
   width: 100%;
 }
+input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: var(--texto);
+}
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid var(--acento);
+  outline: 2px solid var(--texto);
   outline-offset: -1px;
 }
 
 .chip {
   display: inline-block;
-  padding: 0.15rem 0.6rem;
+  padding: 0.2rem 0.65rem;
   border-radius: 999px;
   font-size: 0.8rem;
-  background: var(--fondo);
+  font-weight: 700;
+  background: var(--superficie);
   border: 1px solid var(--borde);
 }
 .chip-peligro {
   color: var(--peligro);
   border-color: currentColor;
+}
+/* Punto de color de la familia olfativa (el color llega por la variable --familia) */
+.punto {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--familia, var(--suave));
+  flex: none;
 }
 .mensaje-error {
   color: var(--peligro);
@@ -171,7 +221,7 @@ textarea:focus {
 }
 .mensaje-exito {
   color: var(--exito);
-  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 /* Lista tipo tabla que en celular se ve como tarjetas */
@@ -190,8 +240,11 @@ textarea:focus {
 }
 
 @media (min-width: 720px) {
+  .barra {
+    padding: 1rem 2.5rem;
+  }
   .contenedor {
-    padding: 1.5rem 1.5rem 3rem;
+    padding: 1.5rem 2.5rem 3rem;
   }
   .rejilla {
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -201,5 +254,11 @@ textarea:focus {
     grid-template-columns: 1fr 1fr;
     gap: 1rem;
     align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
   }
 }

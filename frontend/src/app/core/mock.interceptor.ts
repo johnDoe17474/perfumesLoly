@@ -92,7 +92,8 @@ const siguienteId = (lista: { id?: number }[]) => Math.max(0, ...lista.map((x) =
 
 export const mockInterceptor: HttpInterceptorFn = (req) => {
   const ruta = req.url.replace(/^.*\/api\/v1/, '');
-  const id = Number(ruta.split('/')[2]);
+  // Primer número de la ruta (ej. /publico/productos/3 -> 3).
+  const id = Number(ruta.match(/\/(\d+)/)?.[1]);
   const body = req.body as any;
   const clave = `${req.method} ${ruta.replace(/\/\d+/g, '/:id')}`;
 
