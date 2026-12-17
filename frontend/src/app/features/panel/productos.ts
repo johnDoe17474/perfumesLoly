@@ -3,8 +3,10 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { mensajeDeError } from '../../core/errores';
-import { Lote, Producto } from '../../core/modelos';
+import { separarValores } from '../../core/familias';
+import { Lote, OpcionesFicha, Producto } from '../../core/modelos';
 import { EditorFotos } from './editor-fotos';
+import { SelectorOpciones } from './selector-opciones';
 
 const productoVacio = (): Partial<Producto> => ({ tipo: 'ORIGINAL', stockMinimo: 5 });
 const hoy = () => new Date().toISOString().slice(0, 10);
@@ -15,7 +17,7 @@ const hoy = () => new Date().toISOString().slice(0, 10);
  */
 @Component({
   selector: 'app-productos',
-  imports: [FormsModule, CurrencyPipe, EditorFotos],
+  imports: [FormsModule, CurrencyPipe, EditorFotos, SelectorOpciones],
   template: `
     <div class="fila entre">
       <h1>Inventario</h1>
@@ -111,13 +113,23 @@ const hoy = () => new Date().toISOString().slice(0, 10);
             /></label>
           </div>
           <h3>Ficha olfativa</h3>
-          <label>Familia <input name="familia" [(ngModel)]="form.familiaOlfativa" /></label>
-          <label>Notas de salida <input name="salida" [(ngModel)]="form.notasSalida" /></label>
-          <label>Notas de corazón <input name="corazon" [(ngModel)]="form.notasCorazon" /></label>
-          <label>Notas de fondo <input name="fondo" [(ngModel)]="form.notasFondo" /></label>
-          <label>Similar a <input name="similar" [(ngModel)]="form.similarA" /></label>
-          <label>Ocasión <input name="ocasion" [(ngModel)]="form.ocasion" /></label>
-          <label>Temporada <input name="temporada" [(ngModel)]="form.temporada" /></label>
+          <app-selector-opciones
+            titulo="Familia"
+            [opciones]="opciones().familias"
+            [(elegidas)]="familia"
+          />
+          <app-selector-opciones
+            titulo="Ocasión"
+            [opciones]="opciones().ocasiones"
+            [multiple]="true"
+            [(elegidas)]="ocasiones"
+          />
+          <app-selector-opciones
+            titulo="Temporada"
+            [opciones]="opciones().temporadas"
+            [multiple]="true"
+            [(elegidas)]="temporadas"
+          />
           <label
             >Descripción
             <textarea name="descripcion" [(ngModel)]="form.descripcion" rows="3"></textarea>
@@ -140,10 +152,19 @@ export class Productos {
   form: Partial<Producto> | null = null;
   /** Galería del producto en edición (se manda como "imagenes"). */
   fotos: string[] = [];
+  /** Ficha olfativa elegida del catálogo (ADR-015). Familia es una sola; se usa lista por el selector. */
+  familia: string[] = [];
+  ocasiones: string[] = [];
+  temporadas: string[] = [];
+  opciones = signal<OpcionesFicha>({ familias: [], ocasiones: [], temporadas: [] });
   lote: Lote | null = null;
 
   constructor() {
     this.cargar();
+    this.api.opcionesFicha().subscribe({
+      next: (o) => this.opciones.set(o),
+      error: (e) => this.error.set(mensajeDeError(e)),
+    });
   }
 
   cargar() {
@@ -162,6 +183,9 @@ export class Productos {
     this.form = p ? { ...p } : productoVacio();
     // Si el backend aún no manda "imagenes", se parte de la foto única.
     this.fotos = p?.imagenes ?? (p?.imagenUrl ? [p.imagenUrl] : []);
+    this.familia = p?.familiaOlfativa ? [p.familiaOlfativa] : [];
+    this.ocasiones = separarValores(p?.ocasion);
+    this.temporadas = separarValores(p?.temporada);
   }
 
   abrirLote(p: Producto) {
@@ -176,6 +200,10 @@ export class Productos {
     const producto = {
       ...datos,
       imagenes: this.fotos,
+      // Ocasión y temporada viajan como texto separado por coma ("Día, Noche").
+      familiaOlfativa: this.familia[0] ?? '',
+      ocasion: this.ocasiones.join(', '),
+      temporada: this.temporadas.join(', '),
       precio: Number(this.form!.precio).toFixed(2),
     };
     this.api.guardarProducto(producto).subscribe({

@@ -28,6 +28,12 @@ public class CatalogoPublicoController {
         return servicio.catalogoPublico(tipo, familia, ocasion, temporada, texto, pagina);
     }
 
+    /** Opciones de familia, ocasión y temporada para los selectores del panel y los filtros. */
+    @GetMapping("/opciones-ficha")
+    public OpcionesFicha.OpcionesFichaResponse opcionesFicha() {
+        return OpcionesFicha.OpcionesFichaResponse.actuales();
+    }
+
     @GetMapping("/{id}")
     public ProductoPublicoResponse ficha(@PathVariable Long id) {
         return servicio.fichaPublica(id);

@@ -24,10 +24,12 @@ El principal obstáculo de venta es que **el cliente no puede oler el perfume**.
 **ficha olfativa**:
 
 - Familia olfativa (ej. floral, amaderada, oriental, cítrica...).
-- Notas de salida, de corazón y de fondo.
-- "Similar a" (perfumes conocidos con los que se parece).
 - Ocasión (día, noche, oficina, fiesta...) y temporada (primavera-verano, otoño-invierno...).
-- Descripción breve e imagen.
+- Descripción breve y fotos.
+
+Familia, ocasión y temporada se **eligen de un catálogo** en vez de escribirse, para que capturar sea rápido y los
+filtros de la tienda queden limpios. Las notas (salida, corazón, fondo) y "similar a" se quitaron porque el dueño
+no les ve utilidad (ADR-015).
 
 Un producto puede ser:
 - **ORIGINAL**: frasco completo, con su presentación en ml.
@@ -113,5 +115,5 @@ La cuenta por cobrar es una función **central** del sistema.
 | Lote | Grupo de piezas que entra al inventario en una misma compra. |
 | Abono | Pago parcial de una venta a crédito. |
 | Saldo | Lo que falta por pagar de una venta (o la suma de un cliente). |
-| Ficha olfativa | Descripción de cómo huele un perfume (familia, notas, similares, ocasión). |
+| Ficha olfativa | Descripción de cómo huele un perfume (familia, ocasión, temporada, descripción). |
 | Solicitud de prueba | Petición de un cliente para oler uno o varios perfumes en persona. |

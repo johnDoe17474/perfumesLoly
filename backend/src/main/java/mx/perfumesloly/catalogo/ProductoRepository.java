@@ -19,8 +19,7 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
               and (:ocasion is null or lower(p.ocasion) like lower(concat('%', :ocasion, '%')))
               and (:temporada is null or lower(p.temporada) like lower(concat('%', :temporada, '%')))
               and (:texto is null or lower(p.nombre) like lower(concat('%', :texto, '%'))
-                   or lower(p.marca) like lower(concat('%', :texto, '%'))
-                   or lower(p.similarA) like lower(concat('%', :texto, '%')))
+                   or lower(p.marca) like lower(concat('%', :texto, '%')))
             """)
     Page<Producto> buscarPublico(@Param("tipo") TipoProducto tipo, @Param("familia") String familia,
                                  @Param("ocasion") String ocasion, @Param("temporada") String temporada,

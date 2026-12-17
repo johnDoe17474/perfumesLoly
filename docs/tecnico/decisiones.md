@@ -149,3 +149,17 @@ Plantilla:
 - Consecuencias: Cuando se decida dónde guardar archivos (subirlos desde el celular), solo cambia cómo se obtiene la
   URL; la tabla y el API se quedan igual. En la ficha: miniaturas, lupa al pasar el cursor y foto a pantalla completa
   con zoom en el celular.
+
+## ADR-015: Ficha olfativa simple con catálogo fijo
+- Fecha: 2026-12-17
+- Estado: Aceptada (pedida por el dueño)
+- Contexto: Escribir notas de salida, corazón, fondo y "similar a" era tedioso y el dueño no les ve utilidad. Familia,
+  ocasión y temporada eran texto libre (ADR-011), lo que también cuesta capturar y ensucia los filtros.
+- Decisión: La ficha queda en familia, ocasión, temporada y descripción. Migración V3 elimina `notas_salida`,
+  `notas_corazon`, `notas_fondo` y `similar_a`. Familia (una), ocasión y temporada (varias) se eligen de un catálogo
+  **fijo en código** (`OpcionesFicha.java`), no de una tabla: casi nunca cambia y así no hace falta una pantalla
+  para administrarlo. El backend lo expone en `GET /publico/productos/opciones-ficha` y valida contra él; las
+  ocasiones/temporadas se guardan en la misma columna separadas por coma, así el filtro actual sigue funcionando.
+- Consecuencias: Agregar una opción = una línea en `OpcionesFicha.java` (y su color en `familias.ts` si es familia)
+  más este documento. Valores viejos fuera del catálogo se siguen mostrando, pero al editar hay que elegir uno válido.
+  Reemplaza la parte de "texto libre" de ADR-011.

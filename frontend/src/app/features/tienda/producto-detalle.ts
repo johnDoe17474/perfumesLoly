@@ -64,22 +64,6 @@ import { Galeria } from './galeria';
                     ><strong>{{ p.familiaOlfativa }}</strong>
                   </dd>
                 }
-                @if (p.notasSalida) {
-                  <dt>Al abrir</dt>
-                  <dd>{{ p.notasSalida }}</dd>
-                }
-                @if (p.notasCorazon) {
-                  <dt>Corazón</dt>
-                  <dd>{{ p.notasCorazon }}</dd>
-                }
-                @if (p.notasFondo) {
-                  <dt>Fondo</dt>
-                  <dd>{{ p.notasFondo }}</dd>
-                }
-                @if (p.similarA) {
-                  <dt>Similar a</dt>
-                  <dd>{{ p.similarA }}</dd>
-                }
                 @if (p.ocasion) {
                   <dt>Ocasión</dt>
                   <dd>{{ p.ocasion }}</dd>
@@ -210,16 +194,7 @@ export class ProductoDetalle implements OnInit {
   /** "Cómo huele" solo se muestra si el producto tiene al menos un dato de su ficha olfativa. */
   tieneFicha = computed(() => {
     const p = this.producto();
-    return !!(
-      p &&
-      (p.familiaOlfativa ||
-        p.notasSalida ||
-        p.notasCorazon ||
-        p.notasFondo ||
-        p.similarA ||
-        p.ocasion ||
-        p.temporada)
-    );
+    return !!(p && (p.familiaOlfativa || p.ocasion || p.temporada));
   });
   error = signal('');
   enviado = signal(false);

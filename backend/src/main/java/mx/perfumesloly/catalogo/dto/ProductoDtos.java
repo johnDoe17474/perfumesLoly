@@ -23,12 +23,11 @@ public final class ProductoDtos {
             @NotNull @Positive Integer presentacionMl,
             @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal precio,
             @PositiveOrZero Integer stockMinimo,
+            /** Familia, ocasión y temporada se validan contra el catálogo fijo (OpcionesFicha, ADR-015). */
             @Size(max = 50) String familiaOlfativa,
-            @Size(max = 300) String notasSalida,
-            @Size(max = 300) String notasCorazon,
-            @Size(max = 300) String notasFondo,
-            @Size(max = 300) String similarA,
+            /** Una o varias ocasiones separadas por coma: "Día, Noche". */
             @Size(max = 100) String ocasion,
+            /** Una o varias temporadas separadas por coma. */
             @Size(max = 100) String temporada,
             String descripcion,
             /** Solo por compatibilidad: si no llegan {@code imagenes}, esta URL se usa como única foto. */
@@ -45,29 +44,25 @@ public final class ProductoDtos {
      */
     public record ProductoPublicoResponse(Long id, String nombre, String marca, TipoProducto tipo,
                                           int presentacionMl, BigDecimal precio, String familiaOlfativa,
-                                          String notasSalida, String notasCorazon, String notasFondo,
-                                          String similarA, String ocasion, String temporada, String descripcion,
+                                          String ocasion, String temporada, String descripcion,
                                           String imagenUrl, List<String> imagenes, boolean disponible) {
         public static ProductoPublicoResponse de(Producto p) {
             return new ProductoPublicoResponse(p.getId(), p.getNombre(), p.getMarca(), p.getTipo(),
-                    p.getPresentacionMl(), p.getPrecio(), p.getFamiliaOlfativa(), p.getNotasSalida(),
-                    p.getNotasCorazon(), p.getNotasFondo(), p.getSimilarA(), p.getOcasion(), p.getTemporada(),
+                    p.getPresentacionMl(), p.getPrecio(), p.getFamiliaOlfativa(), p.getOcasion(), p.getTemporada(),
                     p.getDescripcion(), p.getImagenUrl(), p.getImagenes(), p.isDisponible());
         }
     }
 
     /** Vista interna (VENDEDOR / ADMIN): la ficha más stock, mínimo, activo y el original (si es decant). */
     public record ProductoResponse(Long id, String nombre, String marca, TipoProducto tipo, int presentacionMl,
-                                   BigDecimal precio, String familiaOlfativa, String notasSalida,
-                                   String notasCorazon, String notasFondo, String similarA, String ocasion,
+                                   BigDecimal precio, String familiaOlfativa, String ocasion,
                                    String temporada, String descripcion, String imagenUrl,
                                    List<String> imagenes, int stock,
                                    int stockMinimo, boolean activo, Long productoOriginalId) {
         public static ProductoResponse de(Producto p) {
             Long originalId = p.getProductoOriginal() == null ? null : p.getProductoOriginal().getId();
             return new ProductoResponse(p.getId(), p.getNombre(), p.getMarca(), p.getTipo(), p.getPresentacionMl(),
-                    p.getPrecio(), p.getFamiliaOlfativa(), p.getNotasSalida(), p.getNotasCorazon(),
-                    p.getNotasFondo(), p.getSimilarA(), p.getOcasion(), p.getTemporada(), p.getDescripcion(),
+                    p.getPrecio(), p.getFamiliaOlfativa(), p.getOcasion(), p.getTemporada(), p.getDescripcion(),
                     p.getImagenUrl(), p.getImagenes(), p.getStock(), p.getStockMinimo(), p.isActivo(), originalId);
         }
     }

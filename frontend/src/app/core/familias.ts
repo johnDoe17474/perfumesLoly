@@ -3,8 +3,8 @@
  *
  * El cliente no puede oler en línea, así que cada familia tiene un color fijo que le da una pista de cómo huele
  * (café = amaderada, rosa = floral, ámbar = oriental, amarillo = cítrica).
- * La familia llega como texto libre (ADR-011), por eso se reconoce por la palabra con la que empieza:
- * "Amaderada aromática" usa el color de "amaderada".
+ * La familia se elige de un catálogo fijo (ADR-015). Se compara por la palabra con la que empieza para que
+ * datos capturados antes como texto libre ("Amaderada aromática") sigan tomando su color.
  */
 export interface ColorFamilia {
   /** Color fuerte: puntos, frasco dibujado. */
@@ -18,6 +18,10 @@ const COLORES: Record<string, ColorFamilia> = {
   floral: { color: '#d2497a', claro: '#fce6ee' },
   oriental: { color: '#c46f1e', claro: '#fbebdb' },
   citrica: { color: '#c99a00', claro: '#fcf4d2' },
+  fresca: { color: '#2b83a3', claro: '#e1f0f5' },
+  frutal: { color: '#d2483a', claro: '#fce4e0' },
+  gourmand: { color: '#7d4a8e', claro: '#efe5f3' },
+  aromatica: { color: '#4d8a4a', claro: '#e5f0e3' },
 };
 
 /** Color neutro para familias que aún no tienen color asignado (o productos sin familia). */
@@ -40,7 +44,7 @@ export function colorDeFamilia(familia?: string): ColorFamilia {
 }
 
 /**
- * Convierte un campo de texto libre con comas ("Oficina, noche") en valores limpios (["Oficina", "Noche"]).
+ * Convierte un campo con comas ("Oficina, noche") en valores limpios (["Oficina", "Noche"]).
  * Sirve para armar los filtros de ocasión y temporada.
  */
 export function separarValores(texto?: string): string[] {

@@ -21,11 +21,7 @@ const productos: Producto[] = [
     stockMinimo: 5,
     activo: true,
     familiaOlfativa: 'Amaderada',
-    notasSalida: 'Bergamota, pimienta rosa',
-    notasCorazon: 'Lavanda, geranio',
-    notasFondo: 'Cedro, ámbar',
-    similarA: 'Fragancias azules clásicas',
-    ocasion: 'Oficina, noche',
+    ocasion: 'Noche, Oficina',
     temporada: 'Todo el año',
     descripcion: 'Fresca al inicio y cálida al secar. Muy versátil.',
   },
@@ -40,11 +36,7 @@ const productos: Producto[] = [
     stockMinimo: 5,
     activo: true,
     familiaOlfativa: 'Floral',
-    notasSalida: 'Lichi, mandarina',
-    notasCorazon: 'Rosa turca, peonía',
-    notasFondo: 'Pachulí, vainilla',
-    similarA: 'Florales dulces modernos',
-    ocasion: 'Noche, fiesta',
+    ocasion: 'Noche, Fiesta',
     temporada: 'Otoño-invierno',
     descripcion: 'Rosa intensa con fondo dulce. Duradera.',
   },
@@ -117,6 +109,22 @@ export const mockInterceptor: HttpInterceptorFn = (req) => {
         ? ok({ ...p, disponible: p.stock > 0 })
         : error(404, 'NO_ENCONTRADO', 'El producto no existe.');
     }
+    case 'GET /publico/productos/opciones-ficha':
+      // Mismo catálogo fijo que OpcionesFicha.java del backend (ADR-015).
+      return ok({
+        familias: [
+          'Amaderada',
+          'Floral',
+          'Oriental',
+          'Cítrica',
+          'Fresca',
+          'Frutal',
+          'Gourmand',
+          'Aromática',
+        ],
+        ocasiones: ['Día', 'Noche', 'Oficina', 'Fiesta', 'Cita', 'Casual'],
+        temporadas: ['Primavera-verano', 'Otoño-invierno', 'Todo el año'],
+      });
     case 'POST /publico/solicitudes-prueba':
       return ok(null);
 

@@ -55,6 +55,7 @@ Rol mínimo: **P** = público, **V** = VENDEDOR, **A** = ADMIN (ADMIN puede todo
 |---|---|---|---|
 | GET | `/publico/productos` | P | Catálogo activo. Filtros: `tipo`, `familia`, `ocasion`, `temporada`, `texto`. No incluye costos ni stock exacto (solo `disponible: true/false`). |
 | GET | `/publico/productos/{id}` | P | Ficha olfativa completa. |
+| GET | `/publico/productos/opciones-ficha` | P | Catálogo de familia, ocasión y temporada → `{ familias, ocasiones, temporadas }` (ADR-015). |
 | POST | `/publico/quiz/recomendaciones` | P | Respuestas del quiz → productos recomendados. (Preguntas pendientes de decidir.) |
 | POST | `/publico/checkout` | P | Carrito + nombre + teléfono → crea venta `WEB` `PENDIENTE_PAGO` y preferencia de Mercado Pago; devuelve `initPoint` para redirigir. |
 | GET | `/publico/pedidos/{id}/estado` | P | Estado del pago para la página de regreso (no expone datos personales). |
@@ -130,13 +131,15 @@ debe ignorar los que no use.
 
 ### Productos
 - `POST|PUT /productos` ← `{ nombre, marca, tipo, presentacionMl, precio$, stockMinimo? (por defecto 5),
-  familiaOlfativa?, notasSalida?, notasCorazon?, notasFondo?, similarA?, ocasion?, temporada?, descripcion?,
+  familiaOlfativa?, ocasion?, temporada?, descripcion?,
   imagenes? (lista de URLs en orden, máx. 10; la primera es la principal), imagenUrl? (compatibilidad: si no llega
   `imagenes`, se usa como única foto), productoOriginalId? (solo DECANT, debe apuntar a un ORIGINAL) }`.
-  El stock no se envía.
+  El stock no se envía. `familiaOlfativa` es una opción del catálogo; `ocasion` y `temporada` aceptan varias
+  separadas por coma. Se aceptan sin importar mayúsculas y se guardan como en el catálogo y en su orden
+  (`"noche, día"` → `"Día, Noche"`); un valor fuera del catálogo responde 400 `VALIDACION`.
 - `PATCH /productos/{id}/activo` ← `{ activo }`.
-- `ProductoPublico` → `{ id, nombre, marca, tipo, presentacionMl, precio$, familiaOlfativa, notasSalida,
-  notasCorazon, notasFondo, similarA, ocasion, temporada, descripcion, imagenUrl, imagenes, disponible }`.
+- `ProductoPublico` → `{ id, nombre, marca, tipo, presentacionMl, precio$, familiaOlfativa, ocasion,
+  temporada, descripcion, imagenUrl, imagenes, disponible }`.
   `imagenUrl` es la foto principal (= `imagenes[0]`, o `null` si no hay fotos).
 - `Producto` (interno) → lo mismo sin `disponible`, más `{ stock, stockMinimo, activo, productoOriginalId }`.
 - `GET /productos` filtros: `texto?`, `activo?`. Filtros públicos: `tipo`, `familia`, `ocasion`, `temporada`, `texto`

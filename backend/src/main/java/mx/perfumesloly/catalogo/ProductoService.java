@@ -83,13 +83,9 @@ public class ProductoService {
         p.setPresentacionMl(d.presentacionMl());
         p.setPrecio(d.precio());
         p.setStockMinimo(d.stockMinimo() == null ? STOCK_MINIMO_POR_DEFECTO : d.stockMinimo());
-        p.setFamiliaOlfativa(d.familiaOlfativa());
-        p.setNotasSalida(d.notasSalida());
-        p.setNotasCorazon(d.notasCorazon());
-        p.setNotasFondo(d.notasFondo());
-        p.setSimilarA(d.similarA());
-        p.setOcasion(d.ocasion());
-        p.setTemporada(d.temporada());
+        p.setFamiliaOlfativa(OpcionesFicha.familia(d.familiaOlfativa()));
+        p.setOcasion(OpcionesFicha.ocasiones(d.ocasion()));
+        p.setTemporada(OpcionesFicha.temporadas(d.temporada()));
         p.setDescripcion(d.descripcion());
         p.cambiarImagenes(imagenes(d));
         p.setProductoOriginal(original(d));
