@@ -156,9 +156,14 @@ function familiaBase(p: ProductoPublico): string {
   `,
   styles: `
     /* La portada ocupa todo el ancho aunque viva dentro de .contenedor */
+    /* Foto de Unsplash (licencia libre, unsplash.com/photos/c8cdede054de) guardada en public/ para que funcione sin
+       conexión. El degradado oscuro de abajo mantiene legible el texto blanco sobre cualquier parte de la foto. */
     .portada {
       margin: -1rem calc(50% - 50vw) 0;
-      background: #1a1a1a;
+      background:
+        linear-gradient(to top, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.35) 85%),
+        url('/portada.jpg') center 60% / cover,
+        #1a1a1a;
       color: #fff;
       min-height: 420px;
       display: flex;
