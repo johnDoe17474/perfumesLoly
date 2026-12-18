@@ -75,6 +75,11 @@ public class InventarioService {
         mover(producto, TipoMovimiento.CANCELACION_VENTA, cantidad, null, ventaId, null, usuarioId);
     }
 
+    /** ¿Ya salió de inventario este producto por esta venta? (una venta web pagada sin stock, por ejemplo, no). */
+    public boolean seDescontoPorVenta(Long ventaId, Long productoId) {
+        return movimientos.existsByVentaIdAndProductoIdAndTipo(ventaId, productoId, TipoMovimiento.VENTA);
+    }
+
     private MovimientoInventario mover(Producto producto, TipoMovimiento tipo, int cantidad, Lote lote,
                                        Long ventaId, String motivo, Long usuarioId) {
         producto.moverStock(cantidad); // lanza STOCK_INSUFICIENTE si quedaría negativo

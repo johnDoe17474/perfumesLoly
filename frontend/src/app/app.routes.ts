@@ -10,6 +10,15 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/tienda/producto-detalle').then((m) => m.ProductoDetalle),
   },
+  {
+    path: 'carrito',
+    loadComponent: () => import('./features/tienda/carrito').then((m) => m.Carrito),
+  },
+  // A esta página regresa Mercado Pago después del pago (back_urls).
+  {
+    path: 'pedido/:id',
+    loadComponent: () => import('./features/tienda/pedido').then((m) => m.Pedido),
+  },
 
   // Panel interno (VENDEDOR y ADMIN)
   {

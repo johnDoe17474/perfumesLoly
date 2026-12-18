@@ -48,3 +48,14 @@ perfumesloly:
   cobranza:
     # Pendiente de decidir (docs/negocio/reglas-de-negocio.md §5). Valor propuesto: 30 días.
     dias-para-atraso: ${DIAS_PARA_ATRASO:30}
+  # Mercado Pago Checkout Pro (docs/tecnico/flujos.md §1). Credenciales SOLO por variables de entorno.
+  mercado-pago:
+    # Access token de tu aplicación (en pruebas empieza con TEST- o es el de una cuenta de prueba).
+    # Vacío = los pagos en línea responden "no disponible" y el resto de la app funciona igual.
+    access-token: ${MP_ACCESS_TOKEN:}
+    # Clave secreta de webhooks (Tus integraciones > Webhooks). Sirve para validar la firma x-signature.
+    webhook-secret: ${MP_WEBHOOK_SECRET:}
+    # A dónde regresa el cliente después de pagar: {url-frontend}/pedido/{id}
+    url-frontend: ${FRONTEND_URL:http://localhost:4200}
+    # URL pública (https) del webhook. En local solo existe si usas un túnel (ngrok, cloudflared...).
+    url-notificaciones: ${MP_URL_NOTIFICACIONES:}

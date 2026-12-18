@@ -116,9 +116,9 @@ export interface Deudor {
 }
 
 export interface Alerta {
-  tipo: 'STOCK_BAJO' | 'DEUDOR_ATRASADO';
+  tipo: 'STOCK_BAJO' | 'DEUDOR_ATRASADO' | 'PEDIDO_SIN_STOCK';
   mensaje: string;
-  referenciaId: number; // productoId o clienteId según el tipo
+  referenciaId: number; // productoId, clienteId o id del pedido según el tipo
 }
 
 export interface SolicitudPrueba {
@@ -152,4 +152,25 @@ export interface OpcionesFicha {
   familias: string[];
   ocasiones: string[];
   temporadas: string[];
+}
+
+/** POST /publico/checkout. Sin precios: el backend usa los suyos. */
+export interface Checkout {
+  nombre: string;
+  telefono: string;
+  items: ItemVenta[];
+}
+
+/** pedidoId = id de la venta WEB; initPoint = página de pago de Mercado Pago. */
+export interface CheckoutRespuesta {
+  pedidoId: number;
+  initPoint: string;
+}
+
+/** GET /publico/pedidos/{id}/estado. estadoPago = último estado que reportó Mercado Pago. */
+export interface EstadoPedido {
+  pedidoId: number;
+  estado: EstadoVenta;
+  total: string;
+  estadoPago?: string | null;
 }

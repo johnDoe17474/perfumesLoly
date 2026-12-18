@@ -91,6 +91,28 @@ a {
 .nav-principal a:hover {
   text-decoration: underline;
 }
+/* Ícono de bolsa con el número de piezas del carrito */
+.nav-principal {
+  align-items: center;
+}
+.carrito {
+  position: relative;
+  display: inline-flex;
+}
+.contador {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--texto);
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 18px;
+  text-align: center;
+}
 .contenedor {
   max-width: 1280px;
   margin: 0 auto;

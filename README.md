@@ -47,6 +47,9 @@ npm start                     # con datos de ejemplo; ver frontend/README.md
 Las credenciales locales (base de datos, clave JWT, token de prueba de Mercado Pago) se configuran con variables
 de entorno o un archivo `.env` **que nunca se sube al repositorio**. Usa [`.env.example`](.env.example) como guía.
 
+**Pagos con Mercado Pago en local:** con `MP_ACCESS_TOKEN` (credencial de prueba) el carrito cobra en el entorno de
+pruebas de Mercado Pago. Paso a paso, cuentas y tarjetas de prueba: [docs/tecnico/mercado-pago.md](docs/tecnico/mercado-pago.md).
+
 Sin variables, el perfil `local` usa valores de desarrollo: MySQL `loly` / `loly_local` (los de `docker-compose.yml`)
 y crea el primer usuario ADMIN `admin@local.test` / `admin12345` si la base está vacía. **Cámbialos en producción**
 (con `SPRING_PROFILES_ACTIVE=prod` no hay valores de desarrollo y `JWT_SECRET` es obligatorio).

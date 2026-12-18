@@ -28,6 +28,7 @@ con abonos, control de inventario por lotes y alertas.
 | [API REST `/api/v1`](tecnico/api.md) | Contrato de endpoints, formato de errores, paginación. |
 | [Roles y permisos](tecnico/roles-y-permisos.md) | CLIENTE, VENDEDOR, ADMIN y matriz de permisos. |
 | [Flujos](tecnico/flujos.md) | Flujos principales paso a paso (compra web, venta a crédito, abonos, "quiero olerlo"...). |
+| [Mercado Pago](tecnico/mercado-pago.md) | Cómo funciona el pago en línea, variables de entorno y cómo probarlo en local con cuentas de prueba. |
 | [Despliegue](tecnico/despliegue.md) | Cómo publicar la app gratis (Render + TiDB Cloud) y la mudanza a Hostinger. |
 | [Decisiones (ADR)](tecnico/decisiones.md) | Registro de decisiones de arquitectura y por qué se tomaron. |
 
