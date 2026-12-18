@@ -89,6 +89,8 @@ La cuenta por cobrar es una función **central** del sistema.
 
 - **Stock bajo**: cuando un producto queda en su mínimo o por debajo.
 - **Deudores atrasados**: clientes con saldo pendiente y sin abonos dentro del plazo (ver §5).
+- **Pedido en línea sin stock**: un cliente pagó con Mercado Pago, pero cuando se confirmó el pago ya no había
+  piezas (por ejemplo, dos personas pagaron la última). Se resuelve hablando con el cliente.
 - **Recompra** (posterior): clientes que compraron hace tiempo y podrían volver a comprar.
 
 **Pendiente de decidir:** canal de aviso (solo dentro de la app, correo, WhatsApp, notificación push).

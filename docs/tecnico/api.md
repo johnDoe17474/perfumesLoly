@@ -29,13 +29,14 @@ coincidir con este documento. Si un endpoint cambia, se actualiza aquí en el mi
 | 403 | El rol no tiene permiso |
 | 404 | No existe el recurso |
 | 409 | Regla de negocio violada (`STOCK_INSUFICIENTE`, `ABONO_MAYOR_A_SALDO`, `TELEFONO_DUPLICADO`...) |
+| 503 | Mercado Pago sin configurar o sin responder (`PAGO_NO_DISPONIBLE`) |
 
 ## Estado de implementación (backend v0.1)
 
 Implementado: autenticación, usuarios, catálogo público e interno, lotes, ajustes, muestras, movimientos, clientes,
-ventas presenciales, abonos, cancelaciones, deudores, alertas y solicitudes de prueba.
-**Aún no implementado:** `POST /publico/checkout`, `GET /publico/pedidos/{id}/estado`, webhook de Mercado Pago y
-`POST /publico/quiz/recomendaciones` (preguntas pendientes de decidir).
+ventas presenciales, abonos, cancelaciones, deudores, alertas, solicitudes de prueba y compra en línea con
+Mercado Pago (checkout, estado del pedido y webhook; ver [mercado-pago.md](mercado-pago.md)).
+**Aún no implementado:** `POST /publico/quiz/recomendaciones` (preguntas pendientes de decidir).
 
 Listas **paginadas**: `/publico/productos`, `/productos`, `/productos/{id}/movimientos`, `/lotes`, `/clientes`,
 `/clientes/{id}/compras`, `/ventas`. Las demás listas devuelven un arreglo JSON simple.
@@ -58,7 +59,7 @@ Rol mínimo: **P** = público, **V** = VENDEDOR, **A** = ADMIN (ADMIN puede todo
 | GET | `/publico/productos/opciones-ficha` | P | Catálogo de familia, ocasión y temporada → `{ familias, ocasiones, temporadas }` (ADR-015). |
 | POST | `/publico/quiz/recomendaciones` | P | Respuestas del quiz → productos recomendados. (Preguntas pendientes de decidir.) |
 | POST | `/publico/checkout` | P | Carrito + nombre + teléfono → crea venta `WEB` `PENDIENTE_PAGO` y preferencia de Mercado Pago; devuelve `initPoint` para redirigir. |
-| GET | `/publico/pedidos/{id}/estado` | P | Estado del pago para la página de regreso (no expone datos personales). |
+| GET | `/publico/pedidos/{id}/estado` | P | Estado del pago para la página de regreso (no expone datos personales). Con `?pagoId=` verifica ese pago con la API de Mercado Pago y lo aplica (ADR-016). |
 | POST | `/publico/solicitudes-prueba` | P | "Quiero olerlo": nombre, teléfono, ids de productos, notas. |
 | POST | `/publico/webhooks/mercado-pago` | P | Notificación de Mercado Pago. Valida firma y consulta el pago en la API. |
 
@@ -175,8 +176,18 @@ debe ignorar los que no use.
   diasSinPagar }]`, del que más debe al que menos. Solo cuentan ventas `PRESENCIAL` con saldo.
 
 ### Alertas
-- `GET /alertas` → `[{ tipo: STOCK_BAJO | DEUDOR_ATRASADO, mensaje, referenciaId }]` (`referenciaId` = productoId o
-  clienteId).
+- `GET /alertas` → `[{ tipo: STOCK_BAJO | DEUDOR_ATRASADO | PEDIDO_SIN_STOCK, mensaje, referenciaId }]`
+  (`referenciaId` = productoId, clienteId o id del pedido).
+
+### Compra en línea (Mercado Pago)
+- `POST /publico/checkout` ← `{ nombre, telefono, items: [{ productoId, cantidad }] }` (máx. 50 renglones; si un
+  producto se repite se suman) → 201 `{ pedidoId, initPoint }`. Los precios los pone el backend. Errores:
+  409 `STOCK_INSUFICIENTE` / `PRODUCTO_INACTIVO`, 503 `PAGO_NO_DISPONIBLE`.
+- `GET /publico/pedidos/{id}/estado?pagoId=` → `{ pedidoId, estado, total$, estadoPago }`. `estadoPago` es el último
+  estado reportado por Mercado Pago (`approved`, `pending`, `in_process`, `rejected`...) o `null`. Solo pedidos `WEB`.
+- `POST /publico/webhooks/mercado-pago?data.id=&type=payment` con encabezados `x-signature` y `x-request-id`.
+  Firma inválida → 401 (si `MP_WEBHOOK_SECRET` está definido). Avisos que no son de pagos → 200 sin hacer nada.
+  Si Mercado Pago no responde a la consulta → 503 (Mercado Pago reintenta).
 
 ### Solicitudes de prueba
 - `POST /publico/solicitudes-prueba` ← `{ nombre, telefono, productoIds: [..], notas? }` → `{ id, estado }`.

@@ -50,6 +50,10 @@ Render pide no usar el plan gratis para producción: es para arrancar. Aiven ya 
 | `ADMIN_NOMBRE` | nombre del primer administrador |
 | `ADMIN_EMAIL` | correo real con el que entrará |
 | `ADMIN_PASSWORD` | contraseña fuerte (12+ caracteres), **distinta** de la de desarrollo |
+| `MP_ACCESS_TOKEN` | Access Token de **producción** de Mercado Pago (vacío = sin pago en línea) |
+| `MP_WEBHOOK_SECRET` | clave secreta de webhooks (Tus integraciones → Webhooks) |
+| `FRONTEND_URL` | la URL pública de la app, p. ej. `https://perfumes-loly.onrender.com` |
+| `MP_URL_NOTIFICACIONES` | `{FRONTEND_URL}/api/v1/publico/webhooks/mercado-pago` (configúrala también en el panel de Mercado Pago) |
 
    `JWT_SECRET` lo genera Render solo. `SPRING_PROFILES_ACTIVE=prod` ya viene puesto.
 4. **Apply**. El primer build tarda ~5-10 min. Al terminar, Render muestra la dirección

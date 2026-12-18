@@ -15,16 +15,23 @@ Cada flujo describe el camino feliz y los casos de error importantes. Los estado
    - Crea la preferencia en Mercado Pago (con `external_reference` = id de la venta) y la guarda en
      `pago_mercado_pago`.
 5. El frontend redirige al `initPoint` de Mercado Pago.
-6. Mercado Pago envía el webhook. El backend valida la firma, **consulta el pago en la API** y:
+6. Mercado Pago envía el webhook. El backend valida la firma (`x-signature`), **consulta el pago en la API** y:
    - `approved` → registra abono `MERCADO_PAGO` por el total, venta `PAGADA`, descuenta stock (movimiento `VENTA`).
    - Cualquier otro estado (`pending`, `in_process`, `rejected`...) → solo se guarda en `pago_mercado_pago`; la
      venta sigue `PENDIENTE_PAGO` porque el cliente puede reintentar el pago.
-   - Si el `payment_id` ya fue procesado, no hace nada (idempotencia).
-7. La página de regreso consulta `GET /publico/pedidos/{id}/estado` y muestra el resultado.
+   - Si el `payment_id` ya fue procesado, no hace nada (idempotencia). La venta se bloquea mientras se procesa, así
+     dos avisos simultáneos del mismo pago no lo aplican dos veces.
+   - Un pago `approved` solo se aplica si su `external_reference` es el id del pedido, el pedido es `WEB` en
+     `PENDIENTE_PAGO` y el monto es exactamente el saldo en `MXN`. Si no, se guarda el rastro y se registra en el log
+     para revisión manual (posible reembolso).
+7. La página de regreso consulta `GET /publico/pedidos/{id}/estado?pagoId={payment_id}` y muestra el resultado. Con
+   `pagoId` el backend hace la misma verificación del paso 6 (sirve cuando el webhook aún no llega o, en local, no
+   existe). El `status` que trae la URL nunca se usa para decidir nada.
 8. La vendedora ve el pedido pagado en el panel y coordina la entrega en persona.
 
-**Momento de descontar stock:** al confirmar el pago (paso 6). Si al confirmarse ya no hay stock, la venta queda
-`PAGADA` y se genera una alerta para resolverla manualmente.
+**Momento de descontar stock:** al confirmar el pago (paso 6). En el checkout solo se valida que haya stock. Si al
+confirmarse ya no hay stock, la venta queda `PAGADA`, ese producto no se descuenta y aparece la alerta
+`PEDIDO_SIN_STOCK` para resolverla manualmente. Al cancelar una venta solo se devuelve el stock que se descontó.
 
 **Pendiente de decidir:** si se permite "pagar en persona" en pedidos web; cuánto tiempo vive una venta
 `PENDIENTE_PAGO` antes de cancelarse sola.

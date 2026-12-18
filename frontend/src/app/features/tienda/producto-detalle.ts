@@ -3,6 +3,7 @@ import { Component, OnInit, computed, inject, input, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
+import { CarritoService } from '../../core/carrito.service';
 import { mensajeDeError } from '../../core/errores';
 import { colorDeFamilia } from '../../core/familias';
 import { ProductoPublico } from '../../core/modelos';
@@ -47,7 +48,22 @@ import { Galeria } from './galeria';
             }
           </div>
 
-          <a class="btn btn-sec" [routerLink]="[]" fragment="olerlo">Quiero olerlo primero</a>
+          <div class="acciones">
+            <button
+              class="btn"
+              type="button"
+              [disabled]="!p.disponible"
+              (click)="agregarAlCarrito(p)"
+            >
+              Agregar al carrito
+            </button>
+            <a class="btn btn-sec" [routerLink]="[]" fragment="olerlo">Quiero olerlo primero</a>
+          </div>
+          @if (agregado()) {
+            <p class="mensaje-exito agregado" role="status">
+              Se agregó a tu carrito. <a routerLink="/carrito">Ver carrito y pagar</a>
+            </p>
+          }
 
           @if (p.descripcion) {
             <p class="descripcion">{{ p.descripcion }}</p>
@@ -135,6 +151,13 @@ import { Galeria } from './galeria';
     .info h1 {
       margin: 0.2rem 0 0.4rem;
     }
+    .acciones {
+      display: grid;
+      gap: 0.6rem;
+    }
+    .agregado {
+      margin: 0;
+    }
     .precio-grande {
       margin: 0.75rem 0 0;
       font-size: 1.5rem;
@@ -178,6 +201,7 @@ import { Galeria } from './galeria';
 })
 export class ProductoDetalle implements OnInit {
   private api = inject(ApiService);
+  private carrito = inject(CarritoService);
 
   /** Llega desde la ruta /producto/:id gracias a withComponentInputBinding(). */
   id = input.required<string>();
@@ -198,6 +222,7 @@ export class ProductoDetalle implements OnInit {
   });
   error = signal('');
   enviado = signal(false);
+  agregado = signal(false);
   nombre = '';
   telefono = '';
   notas = '';
@@ -207,6 +232,11 @@ export class ProductoDetalle implements OnInit {
       next: (p) => this.producto.set(p),
       error: (e) => this.error.set(mensajeDeError(e)),
     });
+  }
+
+  agregarAlCarrito(p: ProductoPublico) {
+    this.carrito.agregar(p);
+    this.agregado.set(true);
   }
 
   pedirPrueba(productoId: number) {

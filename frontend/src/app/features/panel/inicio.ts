@@ -64,7 +64,7 @@ import { Alerta, Deudor } from '../../core/modelos';
               [style.--familia]="a.tipo === 'STOCK_BAJO' ? 'var(--aviso)' : 'var(--peligro)'"
             ></span>
             <span class="alerta-texto">{{ a.mensaje }}</span>
-            <a [routerLink]="a.tipo === 'STOCK_BAJO' ? '/panel/productos' : '/panel/cobranza'"
+            <a [routerLink]="a.tipo === 'DEUDOR_ATRASADO' ? '/panel/cobranza' : '/panel/productos'"
               >Ver</a
             >
           </li>

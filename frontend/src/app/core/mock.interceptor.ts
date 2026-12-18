@@ -70,6 +70,15 @@ const ventas: Venta[] = [
   },
 ];
 
+/**
+ * Pedidos web del mock (id -> total). Van en sessionStorage porque, igual que con Mercado Pago real,
+ * el regreso a /pedido/:id recarga la página y la memoria se pierde.
+ */
+const pedidos = {
+  guardar: (id: number, total: string) => sessionStorage.setItem(`mock.pedido.${id}`, total),
+  total: (id: number) => sessionStorage.getItem(`mock.pedido.${id}`),
+};
+
 const ok = <T>(body: T) => of(new HttpResponse({ status: 200, body })).pipe(delay(200));
 const error = (status: number, codigo: string, mensaje: string) =>
   throwError(() => new HttpErrorResponse({ status, error: { codigo, mensaje } }));
@@ -127,6 +136,32 @@ export const mockInterceptor: HttpInterceptorFn = (req) => {
       });
     case 'POST /publico/solicitudes-prueba':
       return ok(null);
+
+    // Pago en línea simulado: en lugar de ir a Mercado Pago, regresa directo a la página del pedido
+    // como si el pago se hubiera aprobado (payment_id=1).
+    case 'POST /publico/checkout': {
+      const total = (body.items as { productoId: number; cantidad: number }[])
+        .reduce(
+          (suma, i) =>
+            suma + Number(productos.find((p) => p.id === i.productoId)?.precio ?? 0) * i.cantidad,
+          0,
+        )
+        .toFixed(2);
+      const pedidoId = Date.now() % 100000;
+      pedidos.guardar(pedidoId, total);
+      return ok({ pedidoId, initPoint: `/pedido/${pedidoId}?payment_id=1&status=approved` });
+    }
+    case 'GET /publico/pedidos/:id/estado': {
+      const total = pedidos.total(id);
+      if (!total) return error(404, 'NO_ENCONTRADO', 'El pedido no existe.');
+      const pagado = req.params.has('pagoId');
+      return ok({
+        pedidoId: id,
+        estado: pagado ? 'PAGADA' : 'PENDIENTE_PAGO',
+        total,
+        estadoPago: pagado ? 'approved' : null,
+      });
+    }
 
     case 'GET /productos':
       return ok(pagina(productos));
