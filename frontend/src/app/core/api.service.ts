@@ -5,8 +5,11 @@ import { environment } from '../../environments/environment';
 import {
   Abono,
   Alerta,
+  Checkout,
+  CheckoutRespuesta,
   Cliente,
   Deudor,
+  EstadoPedido,
   Lote,
   OpcionesFicha,
   LoginRespuesta,
@@ -51,6 +54,14 @@ export class ApiService {
   }
   pedirPrueba(solicitud: SolicitudPrueba) {
     return this.http.post<void>(`${this.url}/publico/solicitudes-prueba`, solicitud);
+  }
+  checkout(pedido: Checkout) {
+    return this.http.post<CheckoutRespuesta>(`${this.url}/publico/checkout`, pedido);
+  }
+  /** pagoId: el payment_id con el que Mercado Pago regresó al cliente (si lo hay). */
+  estadoPedido(id: number, pagoId?: string | null) {
+    const params = pagoId ? new HttpParams({ fromObject: { pagoId } }) : undefined;
+    return this.http.get<EstadoPedido>(`${this.url}/publico/pedidos/${id}/estado`, { params });
   }
 
   // Catálogo e inventario

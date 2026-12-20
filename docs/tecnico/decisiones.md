@@ -163,3 +163,24 @@ Plantilla:
 - Consecuencias: Agregar una opción = una línea en `OpcionesFicha.java` (y su color en `familias.ts` si es familia)
   más este documento. Valores viejos fuera del catálogo se siguen mostrando, pero al editar hay que elegir uno válido.
   Reemplaza la parte de "texto libre" de ADR-011.
+
+## ADR-016: Detalles de la integración con Mercado Pago
+- Fecha: 2026-12-18
+- Estado: Aceptada
+- Contexto: ADR-003 eligió Checkout Pro con el SDK de Java. Faltaba decidir cómo aislar el SDK, cómo confirmar pagos
+  en local (el webhook necesita una URL pública) y qué hacer con pagos raros (monto distinto, sin stock).
+- Decisión:
+  - Interfaz propia `PasarelaPagos`; solo `PasarelaMercadoPago` usa el SDK (`com.mercadopago:sdk-java`). Las pruebas
+    usan una pasarela falsa. El token va en cada petición (`MPRequestOptions`), no en la configuración global.
+  - Credenciales por variables de entorno (`MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `FRONTEND_URL`,
+    `MP_URL_NOTIFICACIONES`). Sin token, el checkout responde 503 `PAGO_NO_DISPONIBLE`.
+  - El webhook valida `x-signature` (HMAC-SHA256) cuando hay `MP_WEBHOOK_SECRET` y siempre consulta el pago en la API.
+  - La página de regreso manda el `payment_id` a `GET /publico/pedidos/{id}/estado?pagoId=`, que lo verifica con la
+    API igual que el webhook. Permite probar en local sin túnel y confirma más rápido.
+  - Un pago aprobado solo se aplica si coinciden pedido, estado, monto y moneda; la venta se bloquea
+    (`SELECT ... FOR UPDATE`) para que dos avisos simultáneos no lo apliquen dos veces.
+  - Pedido pagado sin stock: queda `PAGADA` y aparece la alerta `PEDIDO_SIN_STOCK` (calculada, sin tabla nueva).
+  - Carrito en `localStorage`, máximo 10 piezas por perfume en la interfaz.
+- Consecuencias: Sin migración nueva (la tabla `pago_mercado_pago` ya existía en V1). Cambiar de pasarela = otra
+  implementación de `PasarelaPagos`. Reembolsos y contracargos no se automatizan: se registran en el log y se
+  cancela el abono a mano. Guía de pruebas en [mercado-pago.md](mercado-pago.md).

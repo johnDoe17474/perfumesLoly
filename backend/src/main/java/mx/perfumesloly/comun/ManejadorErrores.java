@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import mx.perfumesloly.pagos.PasarelaNoDisponibleException;
 import mx.perfumesloly.usuarios.CredencialesInvalidasException;
 
 /** Convierte las excepciones en respuestas con el formato {@link ErrorApi}. */
@@ -74,6 +75,12 @@ public class ManejadorErrores {
     @ExceptionHandler(AuthenticationException.class)
     ResponseEntity<ErrorApi> noAutenticado(AuthenticationException e) {
         return responder(HttpStatus.UNAUTHORIZED, ErrorApi.de("NO_AUTENTICADO", "Inicia sesión para continuar."));
+    }
+
+    // Mercado Pago sin configurar o sin responder. 503 = "inténtalo más tarde" (y el webhook se reintenta).
+    @ExceptionHandler(PasarelaNoDisponibleException.class)
+    ResponseEntity<ErrorApi> pasarelaNoDisponible(PasarelaNoDisponibleException e) {
+        return responder(HttpStatus.SERVICE_UNAVAILABLE, ErrorApi.de("PAGO_NO_DISPONIBLE", e.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)

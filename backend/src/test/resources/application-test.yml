@@ -9,3 +9,7 @@ perfumesloly:
   admin-inicial:
     email: admin@prueba.test
     password: admin12345
+  mercado-pago:
+    # Las pruebas usan una pasarela falsa (PagoEnLineaTest); estos valores nunca salen a internet.
+    access-token: TEST-solo-para-pruebas
+    webhook-secret: secreto-webhook-de-prueba
